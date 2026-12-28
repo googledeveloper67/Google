@@ -2,7 +2,7 @@
 
 - **Last Updated:** 2026-12-28T15:19:00+05:30
 - **Workspace Root:** `/Users/harshithgundela/.gemini/antigravity/scratch/ReFold-Grid`
-- **Git Remote (`origin`):** `https://github.com/googledeveloper67/Google.git` (workspace-local author `googledeveloper67 <devstar1286@gcplab.me>`, zero embedded URL credentials, global git config untouched)
+- **Git Remote (`origin`):** `https://github.com/googledeveloper67/Google.git` (workspace-local author `googledeveloper67 <devstar1286@gcplab.me>`, zero embedded URL credentials, global git config untouched; remote push **`BLOCKED` (`exit_code=128`, `HTTP 403`)** because host git credential helper is authenticated as `harshith-gundela_zion` rather than `googledeveloper67`)
 - **Audited Runtime Code Commit SHA:** `f02001c33933787f4d70e3352b8354d28fec9b75` (`main`, **FROZEN** — `0` line diffs under `src/refold_grid/` and `.agents/skills/`)
 - **Buildathon Package Commit SHA:** `88ba07acd2c5e12f8b6fee7fb299934ff4e75b2c` (`main`)
 - **Phase 4 Release Audit Ledger SHA:** `fb45a6682b9b3bc64e56b3528203432257185173` (`main`)
@@ -85,10 +85,16 @@
    ```bash
    REFOLD_ENV=eval REFOLD_IO_MODE=live_stream REFOLD_SPEECH_ENABLED=true GEMINI_API_KEY=<eval-key-ref> PYTHONPATH=src python3 -m unittest tests/test_redaction_and_multimodal.py -v
    ```
+4. **Authenticate Host Git Credential Helper as `googledeveloper67` & Push `main` to `origin` (`https://github.com/googledeveloper67/Google.git`):**
+   ```bash
+   gh auth switch --user googledeveloper67 2>/dev/null || gh auth login --hostname github.com --git-protocol https --web
+   gh auth setup-git && git -C /Users/harshithgundela/.gemini/antigravity/scratch/ReFold-Grid push -u origin main
+   ```
 
 ---
 
 ## 7. Explicit `UNVERIFIED` & `BLOCKED` Ledger (With Exact Exit Codes)
+- **Git Push to `https://github.com/googledeveloper67/Google.git` (`main`)** — **`BLOCKED`** (`exit_code=128`: `remote: Permission to googledeveloper67/Google.git denied to harshith-gundela_zion. fatal: unable to access 'https://github.com/googledeveloper67/Google.git/': The requested URL returned error: 403`; sandbox push also blocked on DNS `exit_code=128`).
 - **Live Cloud Run & `live_stream` WebSocket Execution** — **`BLOCKED`** (`GEMINI_API_KEY=false`, `GOOGLE_CLOUD_PROJECT=false`, `REFOLD_API_AUTH_TOKEN=false`, `gcloud` ADC `exit_code=1`).
 - `cli:ruff` / `cli:mypy` / `cli:tsc` / `cli:pyright` / `cli:eslint` / `cli:flake8` / `cli:codex` — **`UNVERIFIED`** (`exit_code=127`: not installed in `PATH`).
 - `cli:gcloud` — **`BLOCKED`** (`exit_code=1`: `ERROR: gcloud failed to load` in local sandbox).
@@ -112,5 +118,5 @@
 
 ## 9. Single-Command Resume Pointer (Account Switcher — Zero Credentials)
 ```bash
-AGY_ACCOUNT=<account-name> agy --add-dir /Users/harshithgundela/.gemini/antigravity/scratch/ReFold-Grid -i "Read STATUS.md, SUBMISSION.md, and PROGRESS.md first, verify 'git diff f02001c33933787f4d70e3352b8354d28fec9b75 -- src/refold_grid/ .agents/skills/' is empty, and run 'python3 scripts/demo_replay.py', 'python3 scripts/verify_init.py', 'python3 scripts/lint_and_typecheck.py', 'python3 scripts/run_offline_evals.py', and 'PYTHONPATH=src python3 -m unittest discover -s tests -p \"test_*.py\" -v' without blind trust (Release Decision CONDITIONAL GO; local 127.0.0.1 loopback verified; origin https://github.com/googledeveloper67/Google.git configured), then execute the next operator directive."
+AGY_ACCOUNT=<account-name> agy --add-dir /Users/harshithgundela/.gemini/antigravity/scratch/ReFold-Grid -i "Read STATUS.md, SUBMISSION.md, and PROGRESS.md first, verify 'git diff f02001c33933787f4d70e3352b8354d28fec9b75 -- src/refold_grid/ .agents/skills/' is empty, and run 'python3 scripts/demo_replay.py', 'python3 scripts/verify_init.py', 'python3 scripts/lint_and_typecheck.py', 'python3 scripts/run_offline_evals.py', and 'PYTHONPATH=src python3 -m unittest discover -s tests -p \"test_*.py\" -v' without blind trust (Release Decision CONDITIONAL GO; local 127.0.0.1:61823 loopback verified; origin https://github.com/googledeveloper67/Google.git configured under local user googledeveloper67, push BLOCKED HTTP 403 until gh/keychain switches from harshith-gundela_zion to googledeveloper67), then complete 'git push -u origin main' or the next operator directive."
 ```
