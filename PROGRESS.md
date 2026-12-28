@@ -37,3 +37,13 @@
   - `python3 scripts/verify_init.py` → `exit_code=0` (`19 pass, 0 fail, 5 unverified/blocked`)
   - `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v` → `exit_code=0` (`16/16 OK`)
   - `python3 scripts/run_offline_evals.py` → `exit_code=0` (`3/3 PASS`, `cost_usd=0.0000`)
+
+### 2026-12-28T14:16–14:22+05:30 — Phase 2: 5-Stage Grounding, Pareto Surrogate Compute & Adversarial Falsification Pipeline
+- **Status:** `DONE` (committed at `e48b3dddfba6c729ce60298982e4a5a87e958baa`)
+- Authored declarative `config/pipeline.schema.json`, `config/pipeline.json`, `config/invariants.json`, and `config/falsification_rules.json` with non-overlapping per-stage artifact ownership across 5 agent roles (`agent-research-grounding`, `agent-descriptor-extractor`, `agent-sandboxed-compute`, `agent-adversarial-falsifier`, `agent-verification-auditor`).
+- Implemented `src/refold_grid/{artifacts,surrogate,falsification,pipeline}.py` supporting `google_search` grounding, `code_execution` / declarative multi-objective Pareto front sorting, versioned CSV/JSON/invariant/manifest artifact generation (zero prose), per-stage wall-clock timeouts (`fallback_unverified` vs `fail_closed`), and async `background=True` adversarial falsification.
+- Seeded 7-candidate benchmark (`evals/fixtures/phase2_candidates.json`: 2 Pareto-optimal survivors + 5 biophysical/motif/triad traps) and added `tests/test_surrogate_and_falsification.py` + `tests/test_pipeline_replay_and_timeouts.py`.
+- **Phase 2 Regression Metrics:**
+  - `python3 scripts/verify_init.py` → `exit_code=0` (`20 pass, 0 fail, 5 unverified/blocked`)
+  - `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v` → `exit_code=0` (`22/22 OK` in `0.473s`)
+  - `python3 scripts/run_offline_evals.py` → `exit_code=0` (`4/4 PASS`, `candidates=7`, `pareto_rank1=4`, `survived=2`, `killed=5`, `replay_byte_identical=True`, `cost_usd=0.0000`)
