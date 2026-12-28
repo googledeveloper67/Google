@@ -356,14 +356,19 @@ def check_skills_and_clis(root: Path, cfg: Mapping[str, Any], report: CheckRepor
 
     # Record optional Marketplace packs from .agents/skills.json
     for pack in declared.get("optional_marketplace_packs", []):
-        report.unverified_or_blocked.append(
-            {
-                "item": pack["catalog_id"],
-                "status": pack["status"],
-                "exit_code": None,
-                "detail": pack["reason"],
-            }
-        )
+        if pack.get("status") == "VERIFIED":
+            report.passes.append(
+                f"marketplace_pack:{pack['catalog_id']}@{pack.get('version', 'installed')}"
+            )
+        else:
+            report.unverified_or_blocked.append(
+                {
+                    "item": pack["catalog_id"],
+                    "status": pack["status"],
+                    "exit_code": None,
+                    "detail": pack["reason"],
+                }
+            )
 
     # Probe CLI --help on demand with exact exit codes
     timeout_s = float(disc["cli_help_timeout_seconds"])

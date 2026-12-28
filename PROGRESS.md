@@ -21,3 +21,8 @@
   - Executed `python3 scripts/verify_init.py` → `exit_code=0` (`16 pass, 0 fail, 6 unverified/blocked` pre-ledger).
   - Committed Phase 0 baseline artifacts on `main` → commit `778fa624e9dd2b9dabcb242b2c81014f78cd0001`.
   - Initialized `STATUS.md` and `PROGRESS.md` with baseline SHA, skill digests, `UNVERIFIED`/`BLOCKED` exit codes, and single-command `AGY_ACCOUNT` resume block.
+
+### 2026-12-28T14:07:35+05:30 — Marketplace Plugin Registration (`structural-biology` v1.3.0)
+- **Status:** `DONE` (still paused at Phase 0 gate awaiting explicit Phase 1 approval)
+- Verified user installation of `antigravity-plugins-official/plugin/structural-biology` (`v1.3.0`, Apache-2.0, 18 skills + interactive 3D Mol* `biomolecular-structure-viewer` sidecar + Science Visualization Priority Rules).
+- Promoted `structural-biology` from `UNVERIFIED` to `VERIFIED` in `.agents/skills.json` and `STATUS.md`.

@@ -1,8 +1,9 @@
 # STATUS.md — ReFold-Grid Current State Snapshot
 
-- **Last Updated:** 2026-12-28T14:04:00+05:30
+- **Last Updated:** 2026-12-28T14:08:00+05:30
 - **Workspace Root:** `/Users/harshithgundela/.gemini/antigravity/scratch/ReFold-Grid`
 - **Phase 0 Baseline Git SHA:** `778fa624e9dd2b9dabcb242b2c81014f78cd0001` (`main`)
+- **Installed Science Plugin:** `antigravity-plugins-official/plugin/structural-biology` `v1.3.0` (`VERIFIED` — 18 skills incl. `alphafold3`, `alphafold-database-fetch-and-analyze`, `foldseek-structural-search`, `pdb-database`, `uniprot-database`, and interactive Mol* `biomolecular-structure-viewer` sidecar)
 - **Upstream `google/skills` Commit SHA:** `d2539b36e10eaa0bdf82cd317e7c2474e36b86a1` (`Apache-2.0`)
 - **Current Gate:** **STOPPED AT PHASE 0 GATE** — awaiting explicit user approval before Phase 1 implementation.
 - **Global Path Mutation Status:** `false` (`~/.gemini/config/skills/` untouched at `86` symlinks).
@@ -57,7 +58,6 @@
 | `cli:gh` | `BLOCKED` | `1` | Sandbox `EPERM` opening `~/.config/gh/config.yml` |
 | `python:scipy` / `python:biopython` | `UNVERIFIED` | `1` | `NOT_INSTALLED` in system Python (`numpy==2.4.6` present); isolate via `uv` in Phase 1 |
 | `python:fastapi` / `uvicorn` / `pytest` | `UNVERIFIED` | `1` | `NOT_INSTALLED` in system Python (`pydantic==2.13.4`, `httpx==0.28.1`, `PyYAML==6.0.3` present) |
-| `antigravity-plugins-official/plugin/structural-biology` | `UNVERIFIED` | `None` | Optional Marketplace plugin; requires explicit user installation |
 | `antigravity-plugins-official/plugin/scientific-literature` | `UNVERIFIED` | `None` | Optional Marketplace plugin; requires explicit user installation |
 | `antigravity-plugins-official/plugin/boost` | `UNVERIFIED` | `None` | Optional Marketplace plugin; requires explicit user installation |
 | `GEMINI_API_KEY` / `REFOLD_API_AUTH_TOKEN` | `UNVERIFIED` | `None` | Unset in Phase 0; no paid live Interactions or Live API calls executed (`$0.00` spend) |
