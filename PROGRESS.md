@@ -58,3 +58,19 @@
   - `python3 scripts/lint_and_typecheck.py` → `exit_code=0` (`PASS: 0 errors`, `node --check workbench.js` `exit_code=0`)
   - `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v` → `exit_code=0` (`29/29 OK` in `2.288s`)
   - `python3 scripts/run_offline_evals.py` → `exit_code=0` (`4/4 PASS`, `cost_usd=0.0000`)
+
+### 2026-12-28T14:40–14:50+05:30 — Phase 4: Non-Mutating Security, Provenance, Telemetry Delta & Release Sign-Off Audit
+- **Status:** `DONE` — Release Decision: **`CONDITIONAL GO`** (`GO` for offline/fixture-replay & workspace integration; `CONDITIONAL GO` for live `REFOLD_ENV=prod` / `REFOLD_IO_MODE=live_stream` pending isolated `.venv` extras, Secret Manager credentials, and unsandboxed `gcloud` verification).
+- **Step 1 (Read-Only Diff, Secret, Dependency, AST & Skill Provenance Audit):**
+  - Verified clean `main` working tree at `8cb48b40c91279569a7e3c9caec0f1ff98a1d4d4` (`778fa624..HEAD`: `58 files changed, 8449 insertions(+), 108 deletions(-)`), zero runtime/config/skill file mutations during Phase 4, and `~/.gemini/config/skills/` untouched (`86` symlinks).
+  - Scanned entire `git log -p` commit history and working tree (`DOTENV_EXISTS=False`): `0` API keys, OAuth tokens, PEM keys, or credentials.
+  - Verified `56/56` JSON-referenced env vars present in `.env.example` (`0` missing), bounded PEP 508 dependencies in `pyproject.toml` (`0` unpinned VCS deps, `0` deprecated SDKs), `0` AST/model-literal/legacy-field/dev-import violations across all `14` `src/refold_grid/*.py` modules, and `0` SHA256 mismatches across all `8` `.agents/skills/*` directories vs `skills.lock.json`.
+- **Step 2 (Clean-State Validation Re-Run via `PYTHONPYCACHEPREFIX=/tmp/refold_clean_audit_pyc`):**
+  - `python3 scripts/verify_init.py` → `exit_code=0` in `0.8280s` (`20 pass, 0 fail, 5 unverified/blocked`)
+  - `python3 scripts/lint_and_typecheck.py` → `exit_code=0` in `0.0811s` (`PASS: 0 errors`, `node --check workbench.js` `exit_code=0`)
+  - `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v` → `exit_code=0` in `0.7777s` wall / `0.547s` internal (`29/29 OK`)
+  - `python3 scripts/run_offline_evals.py` → `exit_code=0` in `0.0787s` (`4/4 PASS`, `cost_usd=0.0000`)
+  - Negative live-stream credential gate (`REFOLD_IO_MODE=live_stream`, unset `GEMINI_API_KEY`) → `VERIFIED` fail-closed (`MultimodalTransportError`, `close_code=1008`).
+- **Step 3 & Step 4 (Telemetry Deltas & Final Good Cop / Bad Cop Adjudication):**
+  - Computed Phase 4 vs Phase 3 deltas: unit test runner latency `0.547s` vs `2.288s` (`-1.741s`, `-76.1%`), error rate `0.0%` (`Δ = 0.0%`), cost `$0.0000` (`Δ = $0.0000`), falsification trap catch rate `5/5 = 100.0%` (`Δ = 0.0%`), Pareto survivor retention `2/2 = 100.0%` (`0.0%` false-positive rate).
+  - Adjudicated `ADR-001`..`ADR-013`: `11` `MERGED / VERIFIED`, `ADR-004` `QUARANTINED (Enforced)`, `ADR-008` `REJECTED (Enforced)`; recorded 3 exact production remediation commands and `AGY_ACCOUNT` resume block in `STATUS.md`.
