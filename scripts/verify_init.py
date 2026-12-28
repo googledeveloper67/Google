@@ -277,6 +277,7 @@ def check_capabilities(root: Path, report: CheckReport) -> Mapping[str, Any] | N
     }
     referenced_vars = {
         cfg["environment_boundary"]["env_var"],
+        cfg["environment_boundary"]["scopes_env_var"],
         *cfg["environment_boundary"]["prod_required_env_vars"],
         cfg["interactions_contract"]["endpoint_env_var"],
         cfg["interactions_contract"]["location_env_var"],

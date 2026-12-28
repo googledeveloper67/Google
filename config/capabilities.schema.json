@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://refold-grid.local/schemas/capabilities.schema.json",
-  "title": "ReFold-Grid Capability & Runtime Contract Schema",
-  "description": "Zero-hardcoded configuration schema mapping all six ReFold-Grid capability tiers, Interactions API contract invariants, runtime model swapping, and deprecation guards to declarative config + environment variables.",
+  "title": "ReFold-Grid Capability, Routing & Runtime Contract Schema",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,14 +16,8 @@
     "redaction_policy"
   ],
   "properties": {
-    "schema_version": {
-      "type": "string",
-      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
-    },
-    "project": {
-      "type": "string",
-      "minLength": 1
-    },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "project": { "type": "string", "minLength": 1 },
     "environment_boundary": {
       "type": "object",
       "additionalProperties": false,
@@ -32,7 +25,9 @@
         "env_var",
         "default_env",
         "allowed_envs",
-        "prod_required_env_vars"
+        "prod_required_env_vars",
+        "scopes_env_var",
+        "required_scopes_by_env"
       ],
       "properties": {
         "env_var": { "type": "string", "minLength": 1 },
@@ -47,6 +42,15 @@
           "type": "array",
           "minItems": 1,
           "items": { "type": "string", "minLength": 1 }
+        },
+        "scopes_env_var": { "type": "string", "minLength": 1 },
+        "required_scopes_by_env": {
+          "type": "object",
+          "required": ["dev", "eval", "prod"],
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
         }
       }
     },
@@ -58,6 +62,7 @@
         "min_sdk_version",
         "client_method",
         "poll_method",
+        "cancel_method",
         "state_continuity_field",
         "output_collection_field",
         "forbidden_legacy_fields",
@@ -71,13 +76,16 @@
         "default_api_version",
         "api_revision_env_var",
         "api_revision_header",
-        "forbidden_api_revisions"
+        "forbidden_api_revisions",
+        "polling_policy",
+        "token_estimation_chars_per_token"
       ],
       "properties": {
         "sdk_package": { "type": "string", "const": "google-genai" },
         "min_sdk_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
         "client_method": { "type": "string", "const": "client.interactions.create" },
         "poll_method": { "type": "string", "const": "client.interactions.get" },
+        "cancel_method": { "type": "string", "const": "client.interactions.cancel" },
         "state_continuity_field": { "type": "string", "const": "previous_interaction_id" },
         "output_collection_field": { "type": "string", "const": "steps" },
         "forbidden_legacy_fields": {
@@ -103,7 +111,28 @@
           "type": "array",
           "minItems": 1,
           "items": { "type": "string", "minLength": 1 }
-        }
+        },
+        "polling_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "initial_interval_seconds",
+            "backoff_multiplier",
+            "max_interval_seconds",
+            "max_polls",
+            "terminal_statuses",
+            "failure_statuses"
+          ],
+          "properties": {
+            "initial_interval_seconds": { "type": "number", "minimum": 0 },
+            "backoff_multiplier": { "type": "number", "minimum": 1.0 },
+            "max_interval_seconds": { "type": "number", "minimum": 0 },
+            "max_polls": { "type": "integer", "minimum": 1 },
+            "terminal_statuses": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "failure_statuses": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          }
+        },
+        "token_estimation_chars_per_token": { "type": "integer", "minimum": 1 }
       }
     },
     "deprecation_guards": {
@@ -122,41 +151,20 @@
       ],
       "properties": {
         "enforcement_mode_env_var": { "type": "string", "minLength": 1 },
-        "default_enforcement_mode": {
-          "type": "string",
-          "enum": ["fail_closed", "substitute_fallback"]
-        },
+        "default_enforcement_mode": { "type": "string", "enum": ["fail_closed", "substitute_fallback"] },
         "allowed_enforcement_modes": {
           "type": "array",
           "minItems": 1,
           "items": { "type": "string", "enum": ["fail_closed", "substitute_fallback"] }
         },
-        "deprecated_model_prefixes": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        },
-        "deprecated_exact_models": {
-          "type": "array",
-          "items": { "type": "string", "minLength": 1 }
-        },
-        "deprecated_sdk_packages": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        },
-        "allowed_thinking_levels": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "pattern": "^[a-z]+$" }
-        },
+        "deprecated_model_prefixes": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "deprecated_exact_models": { "type": "array", "items": { "type": "string" } },
+        "deprecated_sdk_packages": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "allowed_thinking_levels": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z]+$" } },
         "require_lowercase_thinking": { "type": "boolean", "const": true },
         "model_disallowed_thinking_levels": {
           "type": "object",
-          "additionalProperties": {
-            "type": "array",
-            "items": { "type": "string" }
-          }
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
         }
       }
     },
@@ -167,7 +175,9 @@
         "active_profile_env_var",
         "default_profile",
         "allow_runtime_tier_swap",
-        "profiles"
+        "profiles",
+        "task_class_bindings",
+        "retry_policy"
       ],
       "properties": {
         "active_profile_env_var": { "type": "string", "minLength": 1 },
@@ -179,6 +189,31 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": { "type": "string" }
+          }
+        },
+        "task_class_bindings": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "retry_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_attempts",
+            "initial_backoff_seconds",
+            "backoff_multiplier",
+            "max_backoff_seconds",
+            "retryable_status_codes",
+            "fallback_on_exhaustion"
+          ],
+          "properties": {
+            "max_attempts": { "type": "integer", "minimum": 1 },
+            "initial_backoff_seconds": { "type": "number", "minimum": 0 },
+            "backoff_multiplier": { "type": "number", "minimum": 1.0 },
+            "max_backoff_seconds": { "type": "number", "minimum": 0 },
+            "retryable_status_codes": { "type": "array", "minItems": 1, "items": { "type": "integer" } },
+            "fallback_on_exhaustion": { "type": "boolean" }
           }
         }
       }
@@ -216,18 +251,10 @@
       ],
       "properties": {
         "progressive_disclosure_required": { "type": "boolean", "const": true },
-        "workspace_skills_dirs": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        },
+        "workspace_skills_dirs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
         "declared_manifest_path": { "type": "string", "minLength": 1 },
         "lockfile_path": { "type": "string", "minLength": 1 },
-        "cli_registry": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        },
+        "cli_registry": { "type": "array", "minItems": 1, "items": { "type": "string" } },
         "cli_help_timeout_seconds": { "type": "number", "minimum": 1 }
       }
     },
@@ -237,11 +264,7 @@
       "required": ["replacement", "secret_key_substrings"],
       "properties": {
         "replacement": { "type": "string", "minLength": 1 },
-        "secret_key_substrings": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        }
+        "secret_key_substrings": { "type": "array", "minItems": 1, "items": { "type": "string" } }
       }
     }
   },
@@ -257,8 +280,12 @@
         "fallback_model",
         "thinking_env_var",
         "default_thinking_level",
+        "input_token_ceiling_env_var",
+        "default_input_token_ceiling",
         "max_output_tokens_env_var",
         "default_max_output_tokens",
+        "concurrency_cap_env_var",
+        "default_concurrency_cap",
         "background_env_var",
         "default_background",
         "store_state",
@@ -272,16 +299,16 @@
         "fallback_model": { "type": "string", "minLength": 1 },
         "thinking_env_var": { "type": "string", "minLength": 1 },
         "default_thinking_level": { "type": "string", "pattern": "^[a-z]+$" },
+        "input_token_ceiling_env_var": { "type": "string", "minLength": 1 },
+        "default_input_token_ceiling": { "type": "integer", "minimum": 1 },
         "max_output_tokens_env_var": { "type": "string", "minLength": 1 },
         "default_max_output_tokens": { "type": "integer", "minimum": 1 },
+        "concurrency_cap_env_var": { "type": "string", "minLength": 1 },
+        "default_concurrency_cap": { "type": "integer", "minimum": 1 },
         "background_env_var": { "type": "string", "minLength": 1 },
         "default_background": { "type": "boolean" },
         "store_state": { "type": "boolean" },
-        "bound_skills": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        }
+        "bound_skills": { "type": "array", "minItems": 1, "items": { "type": "string" } }
       }
     },
     "speech_tier": {
@@ -305,17 +332,9 @@
         "default_model": { "type": "string", "minLength": 1 },
         "live_location_env_var": { "type": "string", "minLength": 1 },
         "default_live_location": { "type": "string", "minLength": 1 },
-        "allowed_live_locations": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        },
+        "allowed_live_locations": { "type": "array", "minItems": 1, "items": { "type": "string" } },
         "session_resumption": { "type": "boolean" },
-        "bound_skills": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        }
+        "bound_skills": { "type": "array", "minItems": 1, "items": { "type": "string" } }
       }
     },
     "sandbox_tier": {
@@ -343,25 +362,14 @@
         "allowed_backends": {
           "type": "array",
           "minItems": 1,
-          "items": {
-            "type": "string",
-            "enum": ["disabled", "cloud_run_job", "gke_batch_sandbox", "managed_agent_remote"]
-          }
+          "items": { "type": "string", "enum": ["disabled", "cloud_run_job", "gke_batch_sandbox", "managed_agent_remote"] }
         },
-        "forbidden_backends": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        },
+        "forbidden_backends": { "type": "array", "minItems": 1, "items": { "type": "string" } },
         "timeout_env_var": { "type": "string", "minLength": 1 },
         "default_timeout_seconds": { "type": "integer", "minimum": 1 },
         "network_egress_env_var": { "type": "string", "minLength": 1 },
         "default_network_egress": { "type": "string", "enum": ["deny_all", "vpc_internal_only"] },
-        "bound_skills": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        }
+        "bound_skills": { "type": "array", "minItems": 1, "items": { "type": "string" } }
       }
     }
   }

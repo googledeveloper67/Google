@@ -1,0 +1,65 @@
+{
+  "positive--fold-triage": {
+    "polls_before_complete": 0,
+    "response": {
+      "id": "inter-triage-001",
+      "status": "completed",
+      "steps": [
+        {
+          "type": "thought",
+          "summary": "Validating UniProt accession P0DOW4 and AlphaFold DB entry."
+        },
+        {
+          "type": "model_output",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"interaction_summary\":\"Triaged tardigrade Dsup accession and predicted structure metadata.\",\"claims\":[{\"claim_id\":\"CLM-DSUP-01\",\"statement\":\"Ramazzottius varieornatus Dsup maps to UniProt P0DOW4 with AlphaFold prediction AF-P0DOW4-F1-model_v4.\",\"verification_status\":\"VERIFIED\",\"confidence\":0.95,\"evidence_refs\":[{\"source_type\":\"uniprot\",\"identifier\":\"P0DOW4\",\"locator\":\"https://www.uniprot.org/uniprotkb/P0DOW4\",\"source_status\":\"VERIFIED\"},{\"source_type\":\"alphafold_db\",\"identifier\":\"AF-P0DOW4-F1-model_v4\",\"locator\":\"https://alphafold.ebi.ac.uk/entry/P0DOW4\",\"source_status\":\"VERIFIED\"}]}]}"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "positive--async-verification": {
+    "polls_before_complete": 2,
+    "response": {
+      "id": "inter-audit-002",
+      "status": "completed",
+      "previous_interaction_id": "inter-triage-001",
+      "steps": [
+        {
+          "type": "thought",
+          "summary": "Cross-checking PDB 7SH6 catalytic triad coordinates."
+        },
+        {
+          "type": "model_output",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"interaction_summary\":\"Completed deep async structural audit chained from inter-triage-001.\",\"claims\":[{\"claim_id\":\"CLM-PETASE-02\",\"statement\":\"Engineered FAST-PETase experimental crystal structure is recorded under PDB accession 7SH6.\",\"verification_status\":\"VERIFIED\",\"confidence\":0.97,\"evidence_refs\":[{\"source_type\":\"pdb\",\"identifier\":\"7SH6\",\"locator\":\"https://www.rcsb.org/structure/7SH6\",\"source_status\":\"VERIFIED\"},{\"source_type\":\"interaction_step\",\"identifier\":\"inter-triage-001\",\"locator\":\"steps[1]\",\"source_status\":\"VERIFIED\"}]}]}"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "negative--ungrounded-claim": {
+    "polls_before_complete": 0,
+    "response": {
+      "id": "inter-bad-003",
+      "status": "completed",
+      "steps": [
+        {
+          "type": "model_output",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"interaction_summary\":\"Invalid verified claim over unverified source.\",\"claims\":[{\"claim_id\":\"CLM-BAD-99\",\"statement\":\"Claiming verified catalytic rate from an unfetched source.\",\"verification_status\":\"VERIFIED\",\"confidence\":0.92,\"evidence_refs\":[{\"source_type\":\"pdb\",\"identifier\":\"7SH6\",\"locator\":\"unfetched\",\"source_status\":\"UNVERIFIED\"}]}]}"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

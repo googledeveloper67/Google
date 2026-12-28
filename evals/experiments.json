@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "fixture_sha256": "882ff361a2d0887b8757bf832f35067933b9723cd2db7e8ed1cfc6830466dc44",
+  "max_consecutive_no_gain": 2,
+  "experiments": [
+    {
+      "name": "baseline",
+      "phase": "Phase 1 Core Engine",
+      "decision": "baseline",
+      "cases_passed": 3,
+      "cases_total": 3
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "project": "ReFold-Grid",
   "environment_boundary": {
     "env_var": "REFOLD_ENV",
@@ -13,13 +13,26 @@
       "GOOGLE_CLOUD_PROJECT",
       "GEMINI_API_KEY",
       "REFOLD_API_AUTH_TOKEN"
-    ]
+    ],
+    "scopes_env_var": "REFOLD_GRANTED_SCOPES",
+    "required_scopes_by_env": {
+      "dev": [],
+      "eval": [
+        "interactions:read_write"
+      ],
+      "prod": [
+        "interactions:read_write",
+        "provenance:verify",
+        "telemetry:write"
+      ]
+    }
   },
   "interactions_contract": {
     "sdk_package": "google-genai",
     "min_sdk_version": "2.0.0",
     "client_method": "client.interactions.create",
     "poll_method": "client.interactions.get",
+    "cancel_method": "client.interactions.cancel",
     "state_continuity_field": "previous_interaction_id",
     "output_collection_field": "steps",
     "forbidden_legacy_fields": [
@@ -42,7 +55,23 @@
     "api_revision_header": "Api-Revision",
     "forbidden_api_revisions": [
       "2026-05-07"
-    ]
+    ],
+    "polling_policy": {
+      "initial_interval_seconds": 0.25,
+      "backoff_multiplier": 2.0,
+      "max_interval_seconds": 4.0,
+      "max_polls": 40,
+      "terminal_statuses": [
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "failure_statuses": [
+        "failed",
+        "cancelled"
+      ]
+    },
+    "token_estimation_chars_per_token": 4
   },
   "deprecation_guards": {
     "enforcement_mode_env_var": "REFOLD_DEPRECATION_MODE",
@@ -101,6 +130,29 @@
         "deep_async_verification": "gemini-4-neon",
         "speech_translation": "gemini-4-live-translate"
       }
+    },
+    "task_class_bindings": {
+      "sequence_triage": "fast_triage",
+      "accession_lookup": "fast_triage",
+      "pipeline_synthesis": "interactive_coding",
+      "structure_script_authoring": "interactive_coding",
+      "workflow_plan": "orchestration",
+      "multi_step_handoff": "orchestration",
+      "structure_audit": "deep_async_verification",
+      "good_cop_bad_cop_review": "deep_async_verification",
+      "voice_narration": "speech_translation"
+    },
+    "retry_policy": {
+      "max_attempts": 3,
+      "initial_backoff_seconds": 0.1,
+      "backoff_multiplier": 2.0,
+      "max_backoff_seconds": 2.0,
+      "retryable_status_codes": [
+        429,
+        503,
+        504
+      ],
+      "fallback_on_exhaustion": true
     }
   },
   "capability_tiers": {
@@ -112,8 +164,12 @@
       "fallback_model": "gemini-4-hydrogen",
       "thinking_env_var": "REFOLD_TIER_FAST_TRIAGE_THINKING",
       "default_thinking_level": "low",
+      "input_token_ceiling_env_var": "REFOLD_TIER_FAST_TRIAGE_INPUT_CEILING",
+      "default_input_token_ceiling": 16384,
       "max_output_tokens_env_var": "REFOLD_TIER_FAST_TRIAGE_MAX_TOKENS",
       "default_max_output_tokens": 1024,
+      "concurrency_cap_env_var": "REFOLD_TIER_FAST_TRIAGE_CONCURRENCY",
+      "default_concurrency_cap": 8,
       "background_env_var": "REFOLD_TIER_FAST_TRIAGE_BACKGROUND",
       "default_background": false,
       "store_state": true,
@@ -130,8 +186,12 @@
       "fallback_model": "gemini-4-neon",
       "thinking_env_var": "REFOLD_TIER_INTERACTIVE_CODING_THINKING",
       "default_thinking_level": "medium",
+      "input_token_ceiling_env_var": "REFOLD_TIER_INTERACTIVE_CODING_INPUT_CEILING",
+      "default_input_token_ceiling": 65536,
       "max_output_tokens_env_var": "REFOLD_TIER_INTERACTIVE_CODING_MAX_TOKENS",
       "default_max_output_tokens": 8192,
+      "concurrency_cap_env_var": "REFOLD_TIER_INTERACTIVE_CODING_CONCURRENCY",
+      "default_concurrency_cap": 4,
       "background_env_var": "REFOLD_TIER_INTERACTIVE_CODING_BACKGROUND",
       "default_background": false,
       "store_state": true,
@@ -147,8 +207,12 @@
       "fallback_model": "gemini-4-hydrogen",
       "thinking_env_var": "REFOLD_TIER_ORCHESTRATION_THINKING",
       "default_thinking_level": "high",
+      "input_token_ceiling_env_var": "REFOLD_TIER_ORCHESTRATION_INPUT_CEILING",
+      "default_input_token_ceiling": 131072,
       "max_output_tokens_env_var": "REFOLD_TIER_ORCHESTRATION_MAX_TOKENS",
       "default_max_output_tokens": 16384,
+      "concurrency_cap_env_var": "REFOLD_TIER_ORCHESTRATION_CONCURRENCY",
+      "default_concurrency_cap": 2,
       "background_env_var": "REFOLD_TIER_ORCHESTRATION_BACKGROUND",
       "default_background": true,
       "store_state": true,
@@ -165,8 +229,12 @@
       "fallback_model": "gemini-4-neon",
       "thinking_env_var": "REFOLD_TIER_DEEP_ASYNC_VERIFICATION_THINKING",
       "default_thinking_level": "high",
+      "input_token_ceiling_env_var": "REFOLD_TIER_DEEP_ASYNC_VERIFICATION_INPUT_CEILING",
+      "default_input_token_ceiling": 262144,
       "max_output_tokens_env_var": "REFOLD_TIER_DEEP_ASYNC_VERIFICATION_MAX_TOKENS",
       "default_max_output_tokens": 32768,
+      "concurrency_cap_env_var": "REFOLD_TIER_DEEP_ASYNC_VERIFICATION_CONCURRENCY",
+      "default_concurrency_cap": 1,
       "background_env_var": "REFOLD_TIER_DEEP_ASYNC_VERIFICATION_BACKGROUND",
       "default_background": true,
       "store_state": true,
