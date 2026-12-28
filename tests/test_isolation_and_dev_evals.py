@@ -64,7 +64,7 @@ class TestRuntimeIsolationAndZeroHardcoding(unittest.TestCase):
             REPO_ROOT / "evals" / "fixtures" / "phase1_traces.json",
         )
         self.assertTrue(ok, msg="\n".join(lines))
-        self.assertEqual(len(lines), 3)
+        self.assertGreaterEqual(len(lines), 4)
 
 
 if __name__ == "__main__":

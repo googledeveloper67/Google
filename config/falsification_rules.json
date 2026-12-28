@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "require_pareto_rank_max": 2,
+  "require_async_critic_when_enabled": true,
+  "adversarial_system_prompt": "You are the ReFold-Grid Adversarial Falsifier. Actively attempt to falsify each candidate protein hypothesis against biophysical, thermodynamic, aggregation, cysteine-pairing, and provenance constraints. Output structured JSON verdicts.",
+  "kill_rules": [
+    {
+      "kill_code": "KILL_INVARIANT_BREACH",
+      "rule_type": "failed_hard_invariant",
+      "rationale": "Candidate violated one or more hard physical/confidence invariants during surrogate compute."
+    },
+    {
+      "kill_code": "KILL_HYDROPHOBIC_AGGREGATION_PATCH",
+      "rule_type": "sequence_motif_regex",
+      "pattern": "[VILMFYW]{6,}",
+      "rationale": "6+ contiguous bulky hydrophobic residues create severe beta-aggregation / inclusion-body risk."
+    },
+    {
+      "kill_code": "KILL_UNPAIRED_OXIDIZING_CYSTEINE",
+      "rule_type": "unpaired_cysteine_in_oxidizing_env",
+      "max_unpaired_cysteines": 0,
+      "rationale": "Odd cysteine count without explicit disulfide pairing in extracellular/oxidizing environment risks intermolecular scrambling."
+    },
+    {
+      "kill_code": "KILL_LOW_SOLUBILITY_TRAP",
+      "rule_type": "field_comparison",
+      "field": "solubility_score",
+      "operator": "<",
+      "threshold": 0.40,
+      "rationale": "Predicted solubility score below 0.40 indicates non-expressible decoy despite high backbone confidence."
+    },
+    {
+      "kill_code": "KILL_UNGROUNDED_LINEAGE",
+      "rule_type": "require_verified_grounding",
+      "rationale": "Candidate lineage lacks VERIFIED upstream grounding or literature/structure evidence."
+    }
+  ]
+}

@@ -25,6 +25,7 @@ from refold_grid import (  # noqa: E402
     ModelRouter,
     ProvenanceValidator,
     RefoldGridError,
+    RefoldPipelineOrchestrator,
     load_runtime_config,
 )
 from verify_init import read_skill_frontmatter_only  # noqa: E402
@@ -153,6 +154,109 @@ def run_suite(repo_root: Path, fixture_path: Path) -> tuple[bool, list[str]]:
         else:
             all_ok = False
             lines.append(f"FAIL  {cdir.name}: routing/provenance assertion mismatch")
+
+    # Phase 2 end-to-end replay + seeded 5-trap falsification gate
+    p2_fixture_path = repo_root / "evals" / "fixtures" / "phase2_candidates.json"
+    if p2_fixture_path.is_file():
+        import tempfile
+
+        p2 = json.loads(p2_fixture_path.read_text(encoding="utf-8"))
+
+        class _P2Transport:
+            def create(self, **kwargs: Any) -> dict[str, Any]:
+                tools = {t.get("type") for t in (kwargs.get("tools") or [])}
+                if "google_search" in tools:
+                    return {
+                        "id": "p2-ground-1",
+                        "status": "completed",
+                        "steps": [
+                            {
+                                "type": "model_output",
+                                "content": [{"type": "text", "text": json.dumps(p2["grounding_envelope"])}],
+                            }
+                        ],
+                    }
+                if "code_execution" in tools:
+                    return {
+                        "id": "p2-compute-2",
+                        "status": "completed",
+                        "steps": [{"type": "model_output", "content": [{"type": "text", "text": "ok"}]}],
+                    }
+                return {"id": "p2-critic-3", "status": "in_progress", "steps": []}
+
+            def get(self, id: str, **kwargs: Any) -> dict[str, Any]:
+                del kwargs
+                return {
+                    "id": id,
+                    "status": "completed",
+                    "steps": [
+                        {
+                            "type": "model_output",
+                            "content": [{"type": "text", "text": json.dumps({"verdicts": p2["async_critic_verdicts"]})}],
+                        }
+                    ],
+                }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p2_env = {
+                "REFOLD_ENV": "eval",
+                "REFOLD_GRANTED_SCOPES": "interactions:read_write",
+                "REFOLD_COMPUTE_RUNNER_MODE": "managed_interactions_sandbox",
+            }
+            p2_cfg = load_runtime_config(p2_env, workspace_root=repo_root)
+            r1 = RefoldPipelineOrchestrator(
+                p2_cfg,
+                env=p2_env,
+                router=ModelRouter(
+                    p2_cfg,
+                    InteractionsClientWrapper(p2_cfg, transport=_P2Transport(), sleep_fn=lambda _: None),
+                    provenance_validator=prov,
+                    sleep_fn=lambda _: None,
+                ),
+                provenance_validator=prov,
+            ).execute_pipeline(
+                run_id="eval-p2-a",
+                hypothesis=p2["hypothesis"],
+                artifacts_base_dir=Path(tmp),
+                seeded_candidates=p2["candidates"],
+            )
+            r2 = RefoldPipelineOrchestrator(
+                p2_cfg,
+                env=p2_env,
+                router=ModelRouter(
+                    p2_cfg,
+                    InteractionsClientWrapper(p2_cfg, transport=_P2Transport(), sleep_fn=lambda _: None),
+                    provenance_validator=prov,
+                    sleep_fn=lambda _: None,
+                ),
+                provenance_validator=prov,
+            ).execute_pipeline(
+                run_id="eval-p2-b",
+                hypothesis=p2["hypothesis"],
+                artifacts_base_dir=Path(tmp),
+                seeded_candidates=p2["candidates"],
+            )
+            csv_identical = (r1.run_dir / "pareto_front.csv").read_bytes() == (
+                r2.run_dir / "pareto_front.csv"
+            ).read_bytes()
+            fals_identical = (r1.run_dir / "falsification_report.json").read_bytes() == (
+                r2.run_dir / "falsification_report.json"
+            ).read_bytes()
+            if (
+                r1.survived_candidate_ids == ("CAND-PARETO-ALPHA", "CAND-PARETO-BETA")
+                and len(r1.killed_candidate_ids) == 5
+                and csv_identical
+                and fals_identical
+            ):
+                lines.append(
+                    f"PASS  phase2--pipeline-falsification-and-replay "
+                    f"(candidates={r1.total_candidates}, pareto_rank1={r1.pareto_optimal_count}, "
+                    f"survived={len(r1.survived_candidate_ids)}, killed={len(r1.killed_candidate_ids)}, "
+                    f"replay_identical=True)"
+                )
+            else:
+                all_ok = False
+                lines.append("FAIL  phase2--pipeline-falsification-and-replay")
 
     return all_ok, lines
 

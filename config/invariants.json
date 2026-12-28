@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "sequence_validation": {
+    "allowed_amino_acids": "ACDEFGHIKLMNPQRSTVWY",
+    "min_sequence_length": 20,
+    "max_sequence_length": 4096
+  },
+  "normalization_bounds": {
+    "plddt_mean": { "min": 0.0, "max": 100.0 },
+    "pae_interface": { "min": 0.0, "max": 30.0 },
+    "ddg_kcal_mol": { "min": -10.0, "max": 10.0 },
+    "solubility_score": { "min": 0.0, "max": 1.0 }
+  },
+  "invariants": [
+    {
+      "invariant_id": "INV-SEQ-CANONICAL",
+      "type": "canonical_sequence",
+      "severity": "hard",
+      "description": "Sequence length within configured bounds and canonical 20-AA alphabet only."
+    },
+    {
+      "invariant_id": "INV-PLDDT-MIN",
+      "type": "numeric_bound",
+      "field": "plddt_mean",
+      "operator": ">=",
+      "threshold": 70.0,
+      "severity": "hard",
+      "description": "Mean structural confidence pLDDT must be >= 70.0."
+    },
+    {
+      "invariant_id": "INV-PAE-INTERFACE-MAX",
+      "type": "numeric_bound",
+      "field": "pae_interface",
+      "operator": "<=",
+      "threshold": 10.0,
+      "severity": "hard",
+      "description": "Predicted Aligned Error across interface must be <= 10.0 Angstroms."
+    },
+    {
+      "invariant_id": "INV-STERIC-CLASH-CAP",
+      "type": "numeric_bound",
+      "field": "steric_clash_count",
+      "operator": "<=",
+      "threshold": 2,
+      "severity": "hard",
+      "description": "Atomic steric clashes must not exceed 2."
+    },
+    {
+      "invariant_id": "INV-THERMO-STABILITY",
+      "type": "numeric_bound",
+      "field": "ddg_kcal_mol",
+      "operator": "<=",
+      "threshold": 1.5,
+      "severity": "hard",
+      "description": "Folding free-energy delta-delta-G must not exceed +1.5 kcal/mol."
+    }
+  ]
+}

@@ -313,6 +313,27 @@ def check_capabilities(root: Path, report: CheckReport) -> Mapping[str, Any] | N
             {"item": sdk_pkg, "status": "UNVERIFIED", "exit_code": 1, "detail": "package not installed"}
         )
 
+    # Validate Phase 2 pipeline.json against pipeline.schema.json when present
+    pipe_schema_path = root / "config" / "pipeline.schema.json"
+    pipe_cfg_path = root / "config" / "pipeline.json"
+    if pipe_schema_path.is_file() and pipe_cfg_path.is_file():
+        pschema = json.loads(pipe_schema_path.read_text(encoding="utf-8"))
+        pcfg = json.loads(pipe_cfg_path.read_text(encoding="utf-8"))
+        perrs = _validate_against_json_schema(pcfg, pschema, pschema)
+        if perrs:
+            report.failures.extend(perrs)
+        else:
+            seen_files: set[str] = set()
+            overlap = False
+            for st_spec in pcfg["stages"].values():
+                for owned in st_spec["owned_artifacts"]:
+                    if owned in seen_files:
+                        overlap = True
+                        report.failures.append(f"Overlapping stage artifact ownership: {owned!r}")
+                    seen_files.add(owned)
+            if not overlap:
+                report.passes.append("pipeline.json conforms to pipeline.schema.json (non-overlapping ownership)")
+
     del first_profile
     return cfg
 

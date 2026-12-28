@@ -202,6 +202,24 @@ def normalize_steps_timeline(
                     tool_result=_field(step, "result"),
                 )
             )
+        elif stype in {
+            "google_search_call",
+            "google_search_result",
+            "code_execution_call",
+            "code_execution_result",
+            "url_context_call",
+            "url_context_result",
+        }:
+            payload = _field(step, "arguments") or _field(step, "result")
+            normalized.append(
+                NormalizedStep(
+                    index=idx,
+                    step_type=stype,
+                    call_id=str(_field(step, "id") or _field(step, "call_id") or ""),
+                    tool_name=stype,
+                    tool_result=payload,
+                )
+            )
         else:
             normalized.append(NormalizedStep(index=idx, step_type=stype))
 

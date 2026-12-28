@@ -49,3 +49,15 @@ class RetryableTransportError(RefoldGridError):
     def __init__(self, message: str, *, status_code: int) -> None:
         super().__init__(message)
         self.status_code = status_code
+
+
+class ArtifactOwnershipError(RefoldGridError, PermissionError):
+    """Raised when a stage attempts to write outside its non-overlapping owned_artifacts."""
+
+
+class StageTimeoutError(RefoldGridError, TimeoutError):
+    """Raised when a pipeline stage exceeds its configured wall-clock timeout."""
+
+
+class PipelineExecutionError(RefoldGridError):
+    """Raised when a pipeline stage fails closed."""

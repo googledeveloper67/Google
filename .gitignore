@@ -18,10 +18,11 @@ build/
 *.egg-info/
 .pytest_cache/
 
-# Terraform / Cloud artifacts
+# Terraform / Cloud / Ephemeral Pipeline Run Artifacts
 .terraform/
 *.tfstate
 *.tfstate.*
+artifacts/
 
 # OS metadata
 .DS_Store

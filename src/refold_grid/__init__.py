@@ -1,5 +1,6 @@
-"""ReFold-Grid core declarative runtime package."""
+"""ReFold-Grid core declarative runtime & scientific pipeline package."""
 
+from .artifacts import ArtifactWorkspaceGuard, RecordedArtifact
 from .config import (
     PollingPolicy,
     ResolvedModelTier,
@@ -10,17 +11,27 @@ from .config import (
     load_runtime_config,
 )
 from .errors import (
+    ArtifactOwnershipError,
     ConcurrencyCapExceededError,
     DeprecationViolationError,
     InteractionCancelledError,
     InteractionContractError,
     InteractionTimeoutError,
     MissingCredentialOrScopeError,
+    PipelineExecutionError,
     ProvenanceValidationError,
     RefoldConfigError,
     RefoldGridError,
     RetryableTransportError,
+    StageTimeoutError,
     TokenCeilingExceededError,
+)
+from .falsification import (
+    AdversarialFalsifier,
+    AsyncAdversarialCritic,
+    CandidateFalsificationVerdict,
+    InteractionsAdversarialCritic,
+    KillReason,
 )
 from .interactions import (
     CancellationToken,
@@ -31,34 +42,70 @@ from .interactions import (
     NormalizedStep,
     normalize_steps_timeline,
 )
+from .pipeline import (
+    DescriptorStagePlugin,
+    GroundingStagePlugin,
+    InteractionsGroundingPlugin,
+    PipelineRunSummary,
+    RefoldPipelineOrchestrator,
+)
 from .provenance import ClaimEnvelope, EvidenceRef, ProvenanceClaim, ProvenanceValidator
 from .router import ModelRouter, RoutedExecutionResult
 from .skills import CliStatus, ProgressiveSkillStore, SkillDocument, SkillHeader
+from .surrogate import (
+    CandidateDescriptor,
+    DeclarativeSurrogateRunner,
+    EvaluatedCandidate,
+    InvariantCheckRecord,
+    ManagedInteractionsSandboxRunner,
+    SurrogateComputeOutput,
+    SurrogateComputeRunner,
+    compute_pareto_ranks,
+)
 
 __all__ = [
+    "AdversarialFalsifier",
+    "ArtifactOwnershipError",
+    "ArtifactWorkspaceGuard",
+    "AsyncAdversarialCritic",
     "CancellationToken",
+    "CandidateDescriptor",
+    "CandidateFalsificationVerdict",
     "ClaimEnvelope",
     "CliStatus",
     "ConcurrencyCapExceededError",
+    "DeclarativeSurrogateRunner",
     "DeprecationViolationError",
+    "DescriptorStagePlugin",
+    "EvaluatedCandidate",
     "EvidenceRef",
+    "GroundingStagePlugin",
     "InteractionCancelledError",
     "InteractionContractError",
     "InteractionTimeline",
     "InteractionTimeoutError",
     "InteractionTurnRequest",
+    "InteractionsAdversarialCritic",
     "InteractionsClientWrapper",
+    "InteractionsGroundingPlugin",
     "InteractionsTransport",
+    "InvariantCheckRecord",
+    "KillReason",
+    "ManagedInteractionsSandboxRunner",
     "MissingCredentialOrScopeError",
     "ModelRouter",
     "NormalizedStep",
+    "PipelineExecutionError",
+    "PipelineRunSummary",
     "PollingPolicy",
     "ProgressiveSkillStore",
     "ProvenanceClaim",
     "ProvenanceValidationError",
     "ProvenanceValidator",
+    "RecordedArtifact",
     "RefoldConfigError",
     "RefoldGridError",
+    "RefoldPipelineOrchestrator",
     "ResolvedModelTier",
     "ResolvedSandboxTier",
     "ResolvedSpeechTier",
@@ -68,7 +115,11 @@ __all__ = [
     "RuntimeConfig",
     "SkillDocument",
     "SkillHeader",
+    "StageTimeoutError",
+    "SurrogateComputeOutput",
+    "SurrogateComputeRunner",
     "TokenCeilingExceededError",
+    "compute_pareto_ranks",
     "load_runtime_config",
     "normalize_steps_timeline",
 ]

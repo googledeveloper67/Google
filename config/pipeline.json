@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_version": "v1",
+  "stage_order": [
+    "research_grounding",
+    "descriptor_extraction",
+    "sandboxed_compute",
+    "adversarial_falsification",
+    "verification_seal"
+  ],
+  "stages": {
+    "research_grounding": {
+      "agent_role": "agent-research-grounding",
+      "task_class": "accession_lookup",
+      "enabled_env_var": "REFOLD_STAGE_GROUNDING_ENABLED",
+      "default_enabled": true,
+      "timeout_env_var": "REFOLD_STAGE_GROUNDING_TIMEOUT_SECONDS",
+      "default_timeout_seconds": 30.0,
+      "on_timeout": "fallback_unverified",
+      "builtin_tools": [
+        { "type": "google_search" }
+      ],
+      "owned_artifacts": [
+        "grounding.json"
+      ]
+    },
+    "descriptor_extraction": {
+      "agent_role": "agent-descriptor-extractor",
+      "task_class": "pipeline_synthesis",
+      "enabled_env_var": "REFOLD_STAGE_DESCRIPTORS_ENABLED",
+      "default_enabled": true,
+      "timeout_env_var": "REFOLD_STAGE_DESCRIPTORS_TIMEOUT_SECONDS",
+      "default_timeout_seconds": 30.0,
+      "on_timeout": "fail_closed",
+      "builtin_tools": [],
+      "owned_artifacts": [
+        "descriptors.json"
+      ]
+    },
+    "sandboxed_compute": {
+      "agent_role": "agent-sandboxed-compute",
+      "task_class": "structure_script_authoring",
+      "enabled_env_var": "REFOLD_STAGE_COMPUTE_ENABLED",
+      "default_enabled": true,
+      "timeout_env_var": "REFOLD_STAGE_COMPUTE_TIMEOUT_SECONDS",
+      "default_timeout_seconds": 60.0,
+      "on_timeout": "fail_closed",
+      "builtin_tools": [
+        { "type": "code_execution" }
+      ],
+      "owned_artifacts": [
+        "pareto_front.csv",
+        "pareto_front.json",
+        "invariants_log.json",
+        "compute_manifest.json"
+      ]
+    },
+    "adversarial_falsification": {
+      "agent_role": "agent-adversarial-falsifier",
+      "task_class": "good_cop_bad_cop_review",
+      "enabled_env_var": "REFOLD_STAGE_FALSIFICATION_ENABLED",
+      "default_enabled": true,
+      "timeout_env_var": "REFOLD_STAGE_FALSIFICATION_TIMEOUT_SECONDS",
+      "default_timeout_seconds": 90.0,
+      "on_timeout": "fail_closed",
+      "builtin_tools": [],
+      "owned_artifacts": [
+        "falsification_report.json"
+      ]
+    },
+    "verification_seal": {
+      "agent_role": "agent-verification-auditor",
+      "task_class": "workflow_plan",
+      "enabled_env_var": "REFOLD_STAGE_VERIFICATION_ENABLED",
+      "default_enabled": true,
+      "timeout_env_var": "REFOLD_STAGE_VERIFICATION_TIMEOUT_SECONDS",
+      "default_timeout_seconds": 15.0,
+      "on_timeout": "fail_closed",
+      "builtin_tools": [],
+      "owned_artifacts": [
+        "run_manifest.json"
+      ]
+    }
+  },
+  "surrogate_compute": {
+    "runner_mode_env_var": "REFOLD_COMPUTE_RUNNER_MODE",
+    "default_runner_mode": "declarative_surrogate",
+    "allowed_runner_modes": [
+      "declarative_surrogate",
+      "managed_interactions_sandbox"
+    ],
+    "pareto_csv_columns": [
+      "candidate_id",
+      "pareto_rank",
+      "is_pareto_optimal",
+      "composite_score",
+      "plddt_mean",
+      "pae_interface",
+      "ddg_kcal_mol",
+      "solubility_score",
+      "steric_clash_count",
+      "invariants_passed"
+    ],
+    "objectives": [
+      {
+        "metric": "plddt_mean",
+        "direction": "maximize",
+        "weight": 0.35
+      },
+      {
+        "metric": "pae_interface",
+        "direction": "minimize",
+        "weight": 0.25
+      },
+      {
+        "metric": "ddg_kcal_mol",
+        "direction": "minimize",
+        "weight": 0.25
+      },
+      {
+        "metric": "solubility_score",
+        "direction": "maximize",
+        "weight": 0.15
+      }
+    ]
+  }
+}

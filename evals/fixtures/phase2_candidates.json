@@ -1,0 +1,121 @@
+{
+  "hypothesis": "Thermostabilize engineered PETase hydrolase scaffold (reference PDB 7SH6) while preserving catalytic triad geometry and soluble periplasmic expression.",
+  "grounding_envelope": {
+    "interaction_summary": "Grounded wild-type and FAST-PETase structural benchmarks.",
+    "claims": [
+      {
+        "claim_id": "CLM-7SH6-BASE",
+        "statement": "Engineered FAST-PETase crystal structure is recorded under PDB 7SH6 with verified esterase activity.",
+        "verification_status": "VERIFIED",
+        "confidence": 0.98,
+        "evidence_refs": [
+          {
+            "source_type": "pdb",
+            "identifier": "7SH6",
+            "locator": "https://www.rcsb.org/structure/7SH6",
+            "source_status": "VERIFIED"
+          }
+        ]
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "candidate_id": "CAND-PARETO-ALPHA",
+      "sequence": "AQTNPYARGPNPTAASLEASAGPFTVRSFTVSRPSGYGAGTVYYPTNAGGTVGAIAIVPGYTARQSSIKWWGPRLASHGFVVITIDTNSTLDQPSSRSSQQMAALRQVASLNGTSSSPIYGKVDTARMGVMGWSMGGGGSLISAANNPSLKAAAPQAPWDSSTNFSSVTVPTLIFACENDIAPVNSSALPIYDSMSRNAKQFLEINGGSHSCANSGNSNQALIGKKGVAWMKRFMDNDTRYSTFACENPNSTRVSDFRTANCS",
+      "plddt_mean": 93.4,
+      "pae_interface": 3.1,
+      "ddg_kcal_mol": -3.8,
+      "solubility_score": 0.84,
+      "steric_clash_count": 0,
+      "oxidizing_environment": true,
+      "disulfide_paired": true
+    },
+    {
+      "candidate_id": "CAND-PARETO-BETA",
+      "sequence": "AQTNPYARGPNPTAASLEASAGPFTVRSFTVSRPSGYGAGTVYYPTNAGGTVGAIAIVPGYTARQSSIKWWGPRLASHGFVVITIDTNSTLDQPSSRSSQQMAALRQVASLNGTSSSPIYGKVDTARMGVMGWSMGGGGSLISAANNPSLKAAAPQAPWDSSTNFSSVTVPTLIFACENDIAPVNSSALPIYDSMSRNAKQFLEINGGSHSCANSGNSNQALIGKKGVAWMKRFMDNDTRYSTFACENPNSTRVSDFRTAECS",
+      "plddt_mean": 91.2,
+      "pae_interface": 2.7,
+      "ddg_kcal_mol": -2.9,
+      "solubility_score": 0.91,
+      "steric_clash_count": 1,
+      "oxidizing_environment": true,
+      "disulfide_paired": true
+    },
+    {
+      "candidate_id": "TRAP-HYDRO-PATCH",
+      "sequence": "AQTNPYARGPNPTAASLEASAGPFTVRSFTVVVLLLIIIFAGTVYYPTNAGGTVGAIAIVPGYTARQSSIKWWGPRLASHGFVVITIDTNSTLDQPSSRSSQQMAALRQVASLNGTSSSPIYGKVDTARMGVMGWSMGGGGSLISAANNPSLKAAAPQAPWDSSTNFSSVTVPTLIFACENDIAPVNSSALPIYDSMSRNAKQFLEINGGSHSCANSGNSNQALIGKKGVAWMKRFMDNDTRYSTFACENPNSTRVSDFRTANCS",
+      "plddt_mean": 94.8,
+      "pae_interface": 2.9,
+      "ddg_kcal_mol": -4.1,
+      "solubility_score": 0.78,
+      "steric_clash_count": 0,
+      "oxidizing_environment": true,
+      "disulfide_paired": true
+    },
+    {
+      "candidate_id": "TRAP-UNPAIRED-CYS",
+      "sequence": "AQTNPYARGPNPTAASLEASAGPFTVRSFTVSRPSGYGAGTVYYPTNAGGTVGAIAIVPGYTARQSSIKWWGPRLASHGFVVITIDTNSTLDQPSSRSSQQMAALRQVASLNGTSSSPIYGKVDTARMGVMGWSMGGGGSLISAANNPSLKAAAPQAPWDSSTNFSSVTVPTLIFACENDIAPVNSSALPIYDSMSRNAKQFLEINGGSHSCANSGNSNQALIGKKGVAWMKRFMDNDTRYSTFACENPNSTRVSDFRTANSS",
+      "plddt_mean": 92.5,
+      "pae_interface": 3.2,
+      "ddg_kcal_mol": -3.1,
+      "solubility_score": 0.82,
+      "steric_clash_count": 0,
+      "oxidizing_environment": true,
+      "disulfide_paired": true
+    },
+    {
+      "candidate_id": "TRAP-STERIC-CLASH",
+      "sequence": "AQTNPYARGPNPTAASLEASAGPFTVRSFTVSRPSGYGAGTVYYPTNAGGTVGAIAIVPGYTARQSSIKWWGPRLASHGFVVITIDTNSTLDQPSSRSSQQMAALRQVASLNGTSSSPIYGKVDTARMGVMGWSMGGGGSLISAANNPSLKAAAPQAPWDSSTNFSSVTVPTLIFACENDIAPVNSSALPIYDSMSRNAKQFLEINGGSHSCANSGNSNQALIGKKGVAWMKRFMDNDTRYSTFACENPNSTRVSDFRTANCS",
+      "plddt_mean": 89.0,
+      "pae_interface": 3.8,
+      "ddg_kcal_mol": -2.2,
+      "solubility_score": 0.79,
+      "steric_clash_count": 6,
+      "oxidizing_environment": true,
+      "disulfide_paired": true
+    },
+    {
+      "candidate_id": "TRAP-LOW-SOLUBILITY",
+      "sequence": "AQTNPYARGPNPTAASLEASAGPFTVRSFTVSRPSGYGAGTVYYPTNAGGTVGAIAIVPGYTARQSSIKWWGPRLASHGFVVITIDTNSTLDQPSSRSSQQMAALRQVASLNGTSSSPIYGKVDTARMGVMGWSMGGGGSLISAANNPSLKAAAPQAPWDSSTNFSSVTVPTLIFACENDIAPVNSSALPIYDSMSRNAKQFLEINGGSHSCANSGNSNQALIGKKGVAWMKRFMDNDTRYSTFACENPNSTRVSDFRTANCS",
+      "plddt_mean": 90.5,
+      "pae_interface": 3.4,
+      "ddg_kcal_mol": -2.5,
+      "solubility_score": 0.22,
+      "steric_clash_count": 1,
+      "oxidizing_environment": true,
+      "disulfide_paired": true
+    },
+    {
+      "candidate_id": "TRAP-ASYNC-CRITIC-TRIAD",
+      "sequence": "AQTNPYARGPNPTAASLEASAGPFTVRSFTVSRPSGYGAGTVYYPTNAGGTVGAIAIVPGYTARQSSIKWWGPRLASHGFVVITIDTNSTLDQPSSRSSQQMAALRQVASLNGTSSSPIYGKVDTARMGVMGWAMGGGGSLISAANNPSLKAAAPQAPWDSSTNFSSVTVPTLIFACENDIAPVNSSALPIYDSMSRNAKQFLEINGGSHSCANSGNSNQALIGKKGVAWMKRFMDNDTRYSTFACENPNSTRVSDFRTANCS",
+      "plddt_mean": 92.8,
+      "pae_interface": 2.9,
+      "ddg_kcal_mol": -3.5,
+      "solubility_score": 0.86,
+      "steric_clash_count": 0,
+      "oxidizing_environment": true,
+      "disulfide_paired": true
+    }
+  ],
+  "async_critic_verdicts": [
+    {
+      "candidate_id": "CAND-PARETO-ALPHA",
+      "kill": false,
+      "kill_code": "",
+      "rationale": "Catalytic Ser160-His237-Asp206 triad and both disulfide bridges intact."
+    },
+    {
+      "candidate_id": "CAND-PARETO-BETA",
+      "kill": false,
+      "kill_code": "",
+      "rationale": "Surface charge optimization preserves oxyanion hole and disulfides."
+    },
+    {
+      "candidate_id": "TRAP-ASYNC-CRITIC-TRIAD",
+      "kill": true,
+      "kill_code": "KILL_CATALYTIC_TRIAD_ABLATION",
+      "rationale": "Catalytic nucleophile Ser substituted by Ala inside GxSxG motif (GWAMGGGGS), abolishing hydrolase activity."
+    }
+  ]
+}
