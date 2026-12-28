@@ -1,0 +1,28 @@
+# Secrets & local environment files (NEVER commit credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*service-account*.json
+*credentials*.json
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+
+# Terraform / Cloud artifacts
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# OS metadata
+.DS_Store
+Thumbs.db

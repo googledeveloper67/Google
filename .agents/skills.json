@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "project": "ReFold-Grid",
+  "progressive_disclosure": {
+    "tier_1": "frontmatter_metadata_only",
+    "tier_2": "skill_md_body_on_demand",
+    "tier_3": "references_and_cli_help_on_demand"
+  },
+  "precedence_hierarchy": [
+    {
+      "priority": 1,
+      "scope": "workspace_project",
+      "path": ".agents/skills",
+      "lockfile": "skills.lock.json",
+      "mutated_global": false
+    },
+    {
+      "priority": 2,
+      "scope": "workspace_declared",
+      "path": ".agents/skills.json"
+    },
+    {
+      "priority": 3,
+      "scope": "global_discovery",
+      "path": "~/.gemini/config",
+      "policy": "read_only_never_mutate_without_approval"
+    },
+    {
+      "priority": 4,
+      "scope": "builtin_mounted",
+      "skills": [
+        "generative_ui",
+        "mcp-app-development",
+        "agy-customizations",
+        "run-workflow"
+      ]
+    }
+  ],
+  "bound_workspace_skills": [
+    {
+      "name": "gemini-interactions-api",
+      "capabilities": [
+        "fast_triage",
+        "interactive_coding",
+        "orchestration",
+        "deep_async_verification"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "name": "gemini-live-api",
+      "capabilities": [
+        "speech_translation"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "name": "gemini-agents-api",
+      "capabilities": [
+        "deep_async_verification",
+        "sandboxed_execution"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "name": "gemini-api",
+      "capabilities": [
+        "fast_triage",
+        "speech_translation"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "name": "gke-batch-hpc",
+      "capabilities": [
+        "sandboxed_execution"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "name": "cloud-run-basics",
+      "capabilities": [
+        "sandboxed_execution"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "name": "iam-helper-for-policy-management",
+      "capabilities": [
+        "orchestration",
+        "sandboxed_execution"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "name": "agent-platform-eval-flywheel",
+      "capabilities": [
+        "deep_async_verification"
+      ],
+      "status": "VERIFIED"
+    }
+  ],
+  "optional_marketplace_packs": [
+    {
+      "catalog_id": "antigravity-plugins-official/plugin/structural-biology",
+      "domain": "science",
+      "purpose": "Protein sequence, structure, function, interactions, and pathway analysis",
+      "status": "UNVERIFIED",
+      "reason": "Optional Marketplace plugin; never auto-installed without user action"
+    },
+    {
+      "catalog_id": "antigravity-plugins-official/plugin/scientific-literature",
+      "domain": "science",
+      "purpose": "Literature, preprints, and structure-function citation synthesis",
+      "status": "UNVERIFIED",
+      "reason": "Optional Marketplace plugin; never auto-installed without user action"
+    },
+    {
+      "catalog_id": "antigravity-plugins-official/plugin/boost",
+      "domain": "verification",
+      "purpose": "Solve-Verify Loop (SVL) for scientific computing and engineering verification",
+      "status": "UNVERIFIED",
+      "reason": "Optional Marketplace plugin; never auto-installed without user action"
+    }
+  ],
+  "excluded_or_deprecated": [
+    {
+      "name": "google-cloud-solution-agentic-ai-data-science-workflow",
+      "disposition": "REJECT",
+      "reason": "Verified DEPRECATED (category: Hidden) in google/skills SKILL.md"
+    },
+    {
+      "name": "xqcstack-high-variance-swarms",
+      "disposition": "SANDBOX_ONLY",
+      "reason": "Unbounded session swarms and persona skills excluded from .agents/skills/"
+    }
+  ]
+}

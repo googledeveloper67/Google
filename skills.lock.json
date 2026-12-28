@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0.0",
+  "project": "ReFold-Grid",
+  "global_paths_mutated": false,
+  "precedence_order": [
+    "1_workspace_project (.agents/skills/*)",
+    "2_workspace_declared (.agents/skills.json)",
+    "3_global_discovery (~/.gemini/config/ - read-only, unmutated)",
+    "4_builtin_mounted (generative_ui, mcp-app-development, agy-customizations)",
+    "5_global_declared"
+  ],
+  "skills": [
+    {
+      "name": "gemini-interactions-api",
+      "source_repo": "https://github.com/google/skills",
+      "source_path": "skills/cloud/gemini-interactions-api",
+      "commit": "d2539b36e10eaa0bdf82cd317e7c2474e36b86a1",
+      "license": "Apache-2.0",
+      "precedence_tier": "1_workspace_project",
+      "tree_sha256": "5e1eba02749ac7d02069dcf036409e0c9140971114eef87d73a5d98c1d760ef7",
+      "file_count": 6,
+      "files": {
+        "SKILL.md": "39f9b15e2b12ec00e534915868e6e0e8f0f570a7225f68fd8f181ec440450e3b",
+        "references/attribution.md": "81047239d14e30113063bd1bc0063db9893591366bb94137ec700a7ee639d45d",
+        "references/data_model.md": "99412b00f20001df84dc0ce246566f1a7d27a6c0e4b92fdc08fd2381fa4603a3",
+        "references/orchestration_and_long_decode.md": "0b63c1e9b57606d1ab95b410dade2bf54a7735afeef88ae2a3ab683f4e6c2f23",
+        "references/rest_api.md": "ad7089843c054af53a9c74dc2ab7816aefe9692f242ae7a452ccc2ec59f777e8",
+        "references/typescript.md": "1b9ccb62f399abe260e849e14471b0c166eec8e8ec5a83675cda12772bd7d223"
+      }
+    },
+    {
+      "name": "gemini-live-api",
+      "source_repo": "https://github.com/google/skills",
+      "source_path": "skills/cloud/gemini-live-api",
+      "commit": "d2539b36e10eaa0bdf82cd317e7c2474e36b86a1",
+      "license": "Apache-2.0",
+      "precedence_tier": "1_workspace_project",
+      "tree_sha256": "97dd713842054e97f65854fbca5d93ad0522ed0f486d7d6f5eead58127b444ee",
+      "file_count": 8,
+      "files": {
+        "SKILL.md": "f5fbe198017d8d75064d2ec987b2666312f872a1a283d8d9d2ba978909a21f71",
+        "references/attribution.md": "0c29be00e536256a4499398b092ce42f0769a72f3294345b36a438ee68f612fd",
+        "references/client_server_messages.md": "cbaceabddcf08648c5f613fddd4edf51ed0777a493af23429352f214ca6332ed",
+        "references/client_server_messages.proto": "ba0ea310aa3882bf13068ab7e90a368a87586b17b870744a2c6ec32f5e391cd4",
+        "references/session_manager.md": "35abc2c6a14687175d7d59c1de821ef8413a434ffb7d475c074a1cd9557314b9",
+        "references/troubleshooting_audio_voice.md": "4000dd27c0ffd3fc28108e3023703ed5a2f8f85711b32a653ee90906535cf1be",
+        "references/troubleshooting_tools_lifecycle.md": "8fe061cdc8a5a65f49d7536a9f1995b36a31272ec912251d93e7d93cba3cdc39",
+        "references/troubleshooting_turns_vad.md": "7d7c6b684a64c1947b3c3cfd9d939981198d8ad8ad418dcac9808821445301d5"
+      }
+    },
+    {
+      "name": "gemini-agents-api",
+      "source_repo": "https://github.com/google/skills",
+      "source_path": "skills/cloud/gemini-agents-api",
+      "commit": "d2539b36e10eaa0bdf82cd317e7c2474e36b86a1",
+      "license": "Apache-2.0",
+      "precedence_tier": "1_workspace_project",
+      "tree_sha256": "c40863f8bb840041d3b58872bba185caa9ef3ac9da1b09918b829414e82fc7e2",
+      "file_count": 2,
+      "files": {
+        "SKILL.md": "a5cd82078db72f6550c544b35c55e7ac98c8b3b8618eed0154ea98bbccb4e845",
+        "references/attribution.md": "64f9a59ccbf01c82c2b0904b6e912662207368cb1e61f94bb90b53d9850b79f4"
+      }
+    },
+    {
+      "name": "gemini-api",
+      "source_repo": "https://github.com/google/skills",
+      "source_path": "skills/cloud/gemini-api",
+      "commit": "d2539b36e10eaa0bdf82cd317e7c2474e36b86a1",
+      "license": "Apache-2.0",
+      "precedence_tier": "1_workspace_project",
+      "tree_sha256": "5d0cf5bb24cc78b94b97ae3a503c1f91395b58e9ec5db694403fae5cdad15b12",
+      "file_count": 12,
+      "files": {
+        "SKILL.md": "fbf68feaa96080545595469f7c78c52b5647fc21ae328c414af908e0713c73a3",
+        "references/advanced_features.md": "9cb47aaeb81e133afa6b588205f8603035e69e9ae81a6a784b97adf6784b11de",
+        "references/attribution.md": "b1d7d2e96838c92e62303501d66019b5aac652a1ad64d5f108635a282ed65a56",
+        "references/bounding_box.md": "b017b33171caeb2b9f4cdaaf3cedc17fcd29f49006ce08be7d1849e0babcff00",
+        "references/embeddings.md": "7f28cb162bbf90fb22d66628c1c74f27723ff0005f805b1719b0ca76b5e81d5e",
+        "references/live_api.md": "cf68b2e4c3de2be20d2043512a49e42650403d60d29648d87c0cc5d6942c12c6",
+        "references/media_generation.md": "ed472954454dc1c27219110964f11d168faa9da6c133b427ed98c5c1c5a98f73",
+        "references/model_tuning.md": "5156f9b2b8e4e119bc0280b6b9bc591cc769c3646874e100ec390153f6852050",
+        "references/safety.md": "f5da3c7935d6eb4e39312e153d540c6fcf528c5dd55ee2a13d6789d5568f8a27",
+        "references/sdks.md": "21bfcd84c088a9e9364575c119f7e7a8f0812c0fce2997e4c601d45d626e5fe3",
+        "references/structured_and_tools.md": "d1fc45ea3560337d14975a44f5794ddfa5f05eacd7e2b4e0a67f188202df4d64",
+        "references/text_and_multimodal.md": "a7e8dc91a7b237946d942abcfc9da9521f600bee3ac58f4c38bac176c87abaa3"
+      }
+    },
+    {
+      "name": "gke-batch-hpc",
+      "source_repo": "https://github.com/google/skills",
+      "source_path": "skills/cloud/gke-batch-hpc",
+      "commit": "d2539b36e10eaa0bdf82cd317e7c2474e36b86a1",
+      "license": "Apache-2.0",
+      "precedence_tier": "1_workspace_project",
+      "tree_sha256": "3c92cb74b5a291dd6a6271d5a0341980227ae6844dccc12ad59e48c3b1287fce",
+      "file_count": 2,
+      "files": {
+        "SKILL.md": "d4f5bba21ebb8cd22e4fbff72ed5ce30ae86438aa1d6dccc9464f232e992b37d",
+        "references/attribution.md": "7b4459605593d8659568510e4ae9cac2dbcf557994328067a7cfac85abe472ec"
+      }
+    },
+    {
+      "name": "cloud-run-basics",
+      "source_repo": "https://github.com/google/skills",
+      "source_path": "skills/cloud/cloud-run-basics",
+      "commit": "d2539b36e10eaa0bdf82cd317e7c2474e36b86a1",
+      "license": "Apache-2.0",
+      "precedence_tier": "1_workspace_project",
+      "tree_sha256": "9954204a5bf90c1e010a08b16b0501c88227dc2db47cac3f14896195ef81ce7d",
+      "file_count": 9,
+      "files": {
+        "SKILL.md": "d321bfe1622ede55ad0b952874dfed147facb90f3b9521bf7fcfd7013b7cbd2e",
+        "references/attribution.md": "98430e3a22ad85719cd51d6eae0ea04c9ecfd1cd424431e4a5c562ebbd803d70",
+        "references/cli-usage.md": "cfeee1710d7dc215ac538370f5e39fdbbac58a42c23defb756054f6cbfad07d1",
+        "references/client-library-usage.md": "d3a530e9f1d900934ccc2b5f8afc295b516a6d15ec0b06101606bec3ff08fd29",
+        "references/core-concepts.md": "040cbffc6466d4d3fd2afcfb03e5dad05b427565dcc37d43d0798fc9c72eb4eb",
+        "references/iac-usage.md": "170095ae7cade36e38a77f5e091e8f3eeac29b2b9cd11a66ee69811292e69830",
+        "references/iam-security.md": "4f8e91313e460f020de08dcf1549382a584e837294df096f809c709f72025128",
+        "references/mcp-usage.md": "7cc2d36ecab3cbc74384c0f0ff913483538816fe9442abe0dbc9ac064e934126",
+        "references/networking.md": "94cd75b3e0e6f125dcec568bdb2a5b2edff4ebd6aced485a470edf84bea754ed"
+      }
+    },
+    {
+      "name": "iam-helper-for-policy-management",
+      "source_repo": "https://github.com/google/skills",
+      "source_path": "skills/cloud/iam-helper-for-policy-management",
+      "commit": "d2539b36e10eaa0bdf82cd317e7c2474e36b86a1",
+      "license": "Apache-2.0",
+      "precedence_tier": "1_workspace_project",
+      "tree_sha256": "2b88f63d4a8c2310e5db5390a5ea334dbaddc307c3f1919c5e1725292c1acfa5",
+      "file_count": 4,
+      "files": {
+        "SKILL.md": "cb0485517da06f9c429cec84d0c5fd5b6f264381cc98ff6dfd37b670d1216e2b",
+        "references/attribution.md": "46005560c568a201d5b4f4a95db8e167f5f9c410f07951b409ee2b7a73086bdd",
+        "references/v1-allow-policies.md": "09f15a59c358906883e8580d17dec5c07400f8ae4bf666c56bf5f51304a5bf3b",
+        "references/v2-deny-policies.md": "b5f37822311a47226509dbfc8b86a48cfaee2085f98ad0ba417a7da58d2cd7e0"
+      }
+    },
+    {
+      "name": "agent-platform-eval-flywheel",
+      "source_repo": "https://github.com/google/skills",
+      "source_path": "skills/cloud/agent-platform-eval-flywheel",
+      "commit": "d2539b36e10eaa0bdf82cd317e7c2474e36b86a1",
+      "license": "Apache-2.0",
+      "precedence_tier": "1_workspace_project",
+      "tree_sha256": "d4e20ecb18e912d926aeb2b4b8a254c6d241caf19ccef743d1de570e8a738ac8",
+      "file_count": 14,
+      "files": {
+        "SKILL.md": "5769c3e539d5eff924d72e37e5e178f807e725d687fee632388e5a8af2c16c45",
+        "references/attribution.md": "8e91365f4d41ec4de9d6c611faf04093493b0f0489c41ee9ce9be85301b82057",
+        "references/dataset_schema.md": "dca62bfa556fa325d3b05727145e3ab8e08ef0387e075bea83a941898f738ad5",
+        "references/deployment.md": "632b1178863b45be680c638f7c1fb95c3883e47a960189b3a6412f706c90de33",
+        "references/failure_patterns.md": "861e35adcd3fffc81f3d0e204d4bd348f1737fd16cd323f6e1bbbfd40ca62e71",
+        "references/metric_registry.md": "b2c7692f665532cca14c38921171113df47abdca944af8ede3523a8a34120c20",
+        "references/sdk_patterns.md": "9b68946e501a0f2ce09d190d09173df80ae4e158d4cb11e8a4018e8fa707c91c",
+        "scripts/compare_results.py": "27100ae990acb95c3c73f38627b6fc55e4fa0450b6a9f3415ed5f64c85d18ece",
+        "scripts/endpoint_evaluation.py": "61d268dd4e6f6635758926a59a14ddedec5baf2da55fec80618092c51cfb17e4",
+        "scripts/inspect_results.py": "155d9c03a92ee3c202dd283e536400e8dea63687141888ea8ec86179d8937efe",
+        "scripts/maas_evaluation.py": "23070c6e5346b4ed0c23efb1c80a4d13d97bd81caf71a0507e85eae9c57652c4",
+        "scripts/parse_adk_traces.py": "4ccdc48d55719c6b3bdc003d0792e3ba5c872830dd623db5c17aa0d8cd5279d1",
+        "scripts/render_html_report.py": "bb38e29b7d5be05ec8058d3e0e6af4ee0e39eb4b3c323f3c6cb3636dca66cbe2",
+        "scripts/validate_dataset.py": "8afccfbca6e26c76c452ef7fa4e7ab0def43f3aa03b553e8991f99e42c02a669"
+      }
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "schema_version": "1.0.0",
+  "project": "ReFold-Grid",
+  "environment_boundary": {
+    "env_var": "REFOLD_ENV",
+    "default_env": "dev",
+    "allowed_envs": [
+      "dev",
+      "eval",
+      "prod"
+    ],
+    "prod_required_env_vars": [
+      "GOOGLE_CLOUD_PROJECT",
+      "GEMINI_API_KEY",
+      "REFOLD_API_AUTH_TOKEN"
+    ]
+  },
+  "interactions_contract": {
+    "sdk_package": "google-genai",
+    "min_sdk_version": "2.0.0",
+    "client_method": "client.interactions.create",
+    "poll_method": "client.interactions.get",
+    "state_continuity_field": "previous_interaction_id",
+    "output_collection_field": "steps",
+    "forbidden_legacy_fields": [
+      "outputs",
+      "response_mime_type"
+    ],
+    "response_format_mode": "polymorphic_response_format",
+    "endpoint_env_var": "REFOLD_GEMINI_ENDPOINT",
+    "default_endpoint": "https://aiplatform.googleapis.com",
+    "location_env_var": "REFOLD_GEMINI_LOCATION",
+    "default_location": "global",
+    "allowed_locations": [
+      "global",
+      "us",
+      "eu"
+    ],
+    "api_version_env_var": "REFOLD_GEMINI_API_VERSION",
+    "default_api_version": "v1beta1",
+    "api_revision_env_var": "REFOLD_GEMINI_API_REVISION",
+    "api_revision_header": "Api-Revision",
+    "forbidden_api_revisions": [
+      "2026-05-07"
+    ]
+  },
+  "deprecation_guards": {
+    "enforcement_mode_env_var": "REFOLD_DEPRECATION_MODE",
+    "default_enforcement_mode": "fail_closed",
+    "allowed_enforcement_modes": [
+      "fail_closed",
+      "substitute_fallback"
+    ],
+    "deprecated_model_prefixes": [
+      "gemini-2.5-",
+      "gemini-2.0-",
+      "gemini-1.5-",
+      "gemini-1.0-",
+      "gemini-pro",
+      "imagen-3.0"
+    ],
+    "deprecated_exact_models": [
+      "gemini-3-flash-preview",
+      "text-embedding-004",
+      "multimodal-embedding-001"
+    ],
+    "deprecated_sdk_packages": [
+      "google-cloud-aiplatform",
+      "google-generativeai",
+      "google-cloud-vertexai"
+    ],
+    "allowed_thinking_levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ],
+    "require_lowercase_thinking": true,
+    "model_disallowed_thinking_levels": {
+      "gemini-4-carbon": [
+        "xhigh"
+      ]
+    }
+  },
+  "routing_policy": {
+    "active_profile_env_var": "REFOLD_ROUTING_PROFILE",
+    "default_profile": "standard",
+    "allow_runtime_tier_swap": true,
+    "profiles": {
+      "standard": {
+        "fast_triage": "gemini-3.5-flash-lite",
+        "interactive_coding": "gemini-4-hydrogen",
+        "orchestration": "gemini-4-neon",
+        "deep_async_verification": "gemini-4-carbon",
+        "speech_translation": "gemini-4-live-translate"
+      },
+      "quota_saver": {
+        "fast_triage": "gemini-3.5-flash-lite",
+        "interactive_coding": "gemini-3.5-flash-lite",
+        "orchestration": "gemini-4-hydrogen",
+        "deep_async_verification": "gemini-4-neon",
+        "speech_translation": "gemini-4-live-translate"
+      }
+    }
+  },
+  "capability_tiers": {
+    "fast_triage": {
+      "description": "High-frequency sequence/input validation, routing classification, and lightweight schema triage.",
+      "transport": "interactions_api",
+      "model_env_var": "REFOLD_TIER_FAST_TRIAGE_MODEL",
+      "default_model": "gemini-3.5-flash-lite",
+      "fallback_model": "gemini-4-hydrogen",
+      "thinking_env_var": "REFOLD_TIER_FAST_TRIAGE_THINKING",
+      "default_thinking_level": "low",
+      "max_output_tokens_env_var": "REFOLD_TIER_FAST_TRIAGE_MAX_TOKENS",
+      "default_max_output_tokens": 1024,
+      "background_env_var": "REFOLD_TIER_FAST_TRIAGE_BACKGROUND",
+      "default_background": false,
+      "store_state": true,
+      "bound_skills": [
+        "gemini-interactions-api",
+        "gemini-api"
+      ]
+    },
+    "interactive_coding": {
+      "description": "Low-latency interactive synthesis, pipeline authoring, and structure-analysis code generation.",
+      "transport": "interactions_api",
+      "model_env_var": "REFOLD_TIER_INTERACTIVE_CODING_MODEL",
+      "default_model": "gemini-4-hydrogen",
+      "fallback_model": "gemini-4-neon",
+      "thinking_env_var": "REFOLD_TIER_INTERACTIVE_CODING_THINKING",
+      "default_thinking_level": "medium",
+      "max_output_tokens_env_var": "REFOLD_TIER_INTERACTIVE_CODING_MAX_TOKENS",
+      "default_max_output_tokens": 8192,
+      "background_env_var": "REFOLD_TIER_INTERACTIVE_CODING_BACKGROUND",
+      "default_background": false,
+      "store_state": true,
+      "bound_skills": [
+        "gemini-interactions-api"
+      ]
+    },
+    "orchestration": {
+      "description": "Stateful Planner + Executor coordination across folding/verification steps using previous_interaction_id.",
+      "transport": "interactions_api",
+      "model_env_var": "REFOLD_TIER_ORCHESTRATION_MODEL",
+      "default_model": "gemini-4-neon",
+      "fallback_model": "gemini-4-hydrogen",
+      "thinking_env_var": "REFOLD_TIER_ORCHESTRATION_THINKING",
+      "default_thinking_level": "high",
+      "max_output_tokens_env_var": "REFOLD_TIER_ORCHESTRATION_MAX_TOKENS",
+      "default_max_output_tokens": 16384,
+      "background_env_var": "REFOLD_TIER_ORCHESTRATION_BACKGROUND",
+      "default_background": true,
+      "store_state": true,
+      "bound_skills": [
+        "gemini-interactions-api",
+        "iam-helper-for-policy-management"
+      ]
+    },
+    "deep_async_verification": {
+      "description": "Asynchronous multi-hypothesis structural critique, literature cross-check, and Good Cop / Bad Cop verification.",
+      "transport": "interactions_api",
+      "model_env_var": "REFOLD_TIER_DEEP_ASYNC_VERIFICATION_MODEL",
+      "default_model": "gemini-4-carbon",
+      "fallback_model": "gemini-4-neon",
+      "thinking_env_var": "REFOLD_TIER_DEEP_ASYNC_VERIFICATION_THINKING",
+      "default_thinking_level": "high",
+      "max_output_tokens_env_var": "REFOLD_TIER_DEEP_ASYNC_VERIFICATION_MAX_TOKENS",
+      "default_max_output_tokens": 32768,
+      "background_env_var": "REFOLD_TIER_DEEP_ASYNC_VERIFICATION_BACKGROUND",
+      "default_background": true,
+      "store_state": true,
+      "bound_skills": [
+        "gemini-interactions-api",
+        "gemini-agents-api",
+        "agent-platform-eval-flywheel"
+      ]
+    },
+    "speech_translation": {
+      "description": "Bidirectional lab voice narration, transcription, and multilingual translation over Live API WebSockets.",
+      "transport": "live_websocket_bidi",
+      "model_env_var": "REFOLD_TIER_SPEECH_TRANSLATION_MODEL",
+      "default_model": "gemini-4-live-translate",
+      "live_location_env_var": "REFOLD_TIER_SPEECH_TRANSLATION_LOCATION",
+      "default_live_location": "global",
+      "allowed_live_locations": [
+        "global",
+        "us-central1",
+        "us",
+        "eu"
+      ],
+      "session_resumption": true,
+      "bound_skills": [
+        "gemini-live-api",
+        "gemini-api"
+      ]
+    },
+    "sandboxed_execution": {
+      "description": "Isolated container/batch execution for folding metrics, RMSD/pLDDT checks, and untrusted script evaluation.",
+      "backend_env_var": "REFOLD_SANDBOX_BACKEND",
+      "default_backend": "disabled",
+      "allowed_backends": [
+        "disabled",
+        "cloud_run_job",
+        "gke_batch_sandbox",
+        "managed_agent_remote"
+      ],
+      "forbidden_backends": [
+        "local_subprocess",
+        "python_isolated_flag",
+        "host_shell"
+      ],
+      "timeout_env_var": "REFOLD_SANDBOX_TIMEOUT_SECONDS",
+      "default_timeout_seconds": 300,
+      "network_egress_env_var": "REFOLD_SANDBOX_NETWORK_EGRESS",
+      "default_network_egress": "deny_all",
+      "bound_skills": [
+        "cloud-run-basics",
+        "gke-batch-hpc",
+        "gemini-agents-api",
+        "iam-helper-for-policy-management"
+      ]
+    }
+  },
+  "discovery_registries": {
+    "progressive_disclosure_required": true,
+    "workspace_skills_dirs": [
+      ".agents/skills"
+    ],
+    "declared_manifest_path": ".agents/skills.json",
+    "lockfile_path": "skills.lock.json",
+    "cli_registry": [
+      "agy",
+      "npx",
+      "python3",
+      "uv",
+      "git",
+      "claude",
+      "codex",
+      "gcloud",
+      "terraform",
+      "gh"
+    ],
+    "cli_help_timeout_seconds": 5
+  },
+  "redaction_policy": {
+    "replacement": "[REDACTED]",
+    "secret_key_substrings": [
+      "api_key",
+      "apikey",
+      "token",
+      "authorization",
+      "secret",
+      "password",
+      "credential",
+      "cookie",
+      "private_key"
+    ]
+  }
+}

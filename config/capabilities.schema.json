@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://refold-grid.local/schemas/capabilities.schema.json",
+  "title": "ReFold-Grid Capability & Runtime Contract Schema",
+  "description": "Zero-hardcoded configuration schema mapping all six ReFold-Grid capability tiers, Interactions API contract invariants, runtime model swapping, and deprecation guards to declarative config + environment variables.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "environment_boundary",
+    "interactions_contract",
+    "deprecation_guards",
+    "routing_policy",
+    "capability_tiers",
+    "discovery_registries",
+    "redaction_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "env_var",
+        "default_env",
+        "allowed_envs",
+        "prod_required_env_vars"
+      ],
+      "properties": {
+        "env_var": { "type": "string", "minLength": 1 },
+        "default_env": { "type": "string", "enum": ["dev", "eval", "prod"] },
+        "allowed_envs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["dev", "eval", "prod"] }
+        },
+        "prod_required_env_vars": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "interactions_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sdk_package",
+        "min_sdk_version",
+        "client_method",
+        "poll_method",
+        "state_continuity_field",
+        "output_collection_field",
+        "forbidden_legacy_fields",
+        "response_format_mode",
+        "endpoint_env_var",
+        "default_endpoint",
+        "location_env_var",
+        "default_location",
+        "allowed_locations",
+        "api_version_env_var",
+        "default_api_version",
+        "api_revision_env_var",
+        "api_revision_header",
+        "forbidden_api_revisions"
+      ],
+      "properties": {
+        "sdk_package": { "type": "string", "const": "google-genai" },
+        "min_sdk_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "client_method": { "type": "string", "const": "client.interactions.create" },
+        "poll_method": { "type": "string", "const": "client.interactions.get" },
+        "state_continuity_field": { "type": "string", "const": "previous_interaction_id" },
+        "output_collection_field": { "type": "string", "const": "steps" },
+        "forbidden_legacy_fields": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        },
+        "response_format_mode": { "type": "string", "const": "polymorphic_response_format" },
+        "endpoint_env_var": { "type": "string", "minLength": 1 },
+        "default_endpoint": { "type": "string", "pattern": "^https://" },
+        "location_env_var": { "type": "string", "minLength": 1 },
+        "default_location": { "type": "string", "minLength": 1 },
+        "allowed_locations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "api_version_env_var": { "type": "string", "minLength": 1 },
+        "default_api_version": { "type": "string", "minLength": 1 },
+        "api_revision_env_var": { "type": "string", "minLength": 1 },
+        "api_revision_header": { "type": "string", "minLength": 1 },
+        "forbidden_api_revisions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "deprecation_guards": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enforcement_mode_env_var",
+        "default_enforcement_mode",
+        "allowed_enforcement_modes",
+        "deprecated_model_prefixes",
+        "deprecated_exact_models",
+        "deprecated_sdk_packages",
+        "allowed_thinking_levels",
+        "require_lowercase_thinking",
+        "model_disallowed_thinking_levels"
+      ],
+      "properties": {
+        "enforcement_mode_env_var": { "type": "string", "minLength": 1 },
+        "default_enforcement_mode": {
+          "type": "string",
+          "enum": ["fail_closed", "substitute_fallback"]
+        },
+        "allowed_enforcement_modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "enum": ["fail_closed", "substitute_fallback"] }
+        },
+        "deprecated_model_prefixes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "deprecated_exact_models": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "deprecated_sdk_packages": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "allowed_thinking_levels": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[a-z]+$" }
+        },
+        "require_lowercase_thinking": { "type": "boolean", "const": true },
+        "model_disallowed_thinking_levels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "routing_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "active_profile_env_var",
+        "default_profile",
+        "allow_runtime_tier_swap",
+        "profiles"
+      ],
+      "properties": {
+        "active_profile_env_var": { "type": "string", "minLength": 1 },
+        "default_profile": { "type": "string", "minLength": 1 },
+        "allow_runtime_tier_swap": { "type": "boolean" },
+        "profiles": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        }
+      }
+    },
+    "capability_tiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fast_triage",
+        "interactive_coding",
+        "orchestration",
+        "deep_async_verification",
+        "speech_translation",
+        "sandboxed_execution"
+      ],
+      "properties": {
+        "fast_triage": { "$ref": "#/$defs/model_tier" },
+        "interactive_coding": { "$ref": "#/$defs/model_tier" },
+        "orchestration": { "$ref": "#/$defs/model_tier" },
+        "deep_async_verification": { "$ref": "#/$defs/model_tier" },
+        "speech_translation": { "$ref": "#/$defs/speech_tier" },
+        "sandboxed_execution": { "$ref": "#/$defs/sandbox_tier" }
+      }
+    },
+    "discovery_registries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "progressive_disclosure_required",
+        "workspace_skills_dirs",
+        "declared_manifest_path",
+        "lockfile_path",
+        "cli_registry",
+        "cli_help_timeout_seconds"
+      ],
+      "properties": {
+        "progressive_disclosure_required": { "type": "boolean", "const": true },
+        "workspace_skills_dirs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "declared_manifest_path": { "type": "string", "minLength": 1 },
+        "lockfile_path": { "type": "string", "minLength": 1 },
+        "cli_registry": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "cli_help_timeout_seconds": { "type": "number", "minimum": 1 }
+      }
+    },
+    "redaction_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replacement", "secret_key_substrings"],
+      "properties": {
+        "replacement": { "type": "string", "minLength": 1 },
+        "secret_key_substrings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "model_tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "transport",
+        "model_env_var",
+        "default_model",
+        "fallback_model",
+        "thinking_env_var",
+        "default_thinking_level",
+        "max_output_tokens_env_var",
+        "default_max_output_tokens",
+        "background_env_var",
+        "default_background",
+        "store_state",
+        "bound_skills"
+      ],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "transport": { "type": "string", "enum": ["interactions_api", "managed_agents_api"] },
+        "model_env_var": { "type": "string", "minLength": 1 },
+        "default_model": { "type": "string", "minLength": 1 },
+        "fallback_model": { "type": "string", "minLength": 1 },
+        "thinking_env_var": { "type": "string", "minLength": 1 },
+        "default_thinking_level": { "type": "string", "pattern": "^[a-z]+$" },
+        "max_output_tokens_env_var": { "type": "string", "minLength": 1 },
+        "default_max_output_tokens": { "type": "integer", "minimum": 1 },
+        "background_env_var": { "type": "string", "minLength": 1 },
+        "default_background": { "type": "boolean" },
+        "store_state": { "type": "boolean" },
+        "bound_skills": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "speech_tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "transport",
+        "model_env_var",
+        "default_model",
+        "live_location_env_var",
+        "default_live_location",
+        "allowed_live_locations",
+        "session_resumption",
+        "bound_skills"
+      ],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "transport": { "type": "string", "enum": ["live_websocket_bidi", "interactions_api"] },
+        "model_env_var": { "type": "string", "minLength": 1 },
+        "default_model": { "type": "string", "minLength": 1 },
+        "live_location_env_var": { "type": "string", "minLength": 1 },
+        "default_live_location": { "type": "string", "minLength": 1 },
+        "allowed_live_locations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "session_resumption": { "type": "boolean" },
+        "bound_skills": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "sandbox_tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "backend_env_var",
+        "default_backend",
+        "allowed_backends",
+        "forbidden_backends",
+        "timeout_env_var",
+        "default_timeout_seconds",
+        "network_egress_env_var",
+        "default_network_egress",
+        "bound_skills"
+      ],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "backend_env_var": { "type": "string", "minLength": 1 },
+        "default_backend": {
+          "type": "string",
+          "enum": ["disabled", "cloud_run_job", "gke_batch_sandbox", "managed_agent_remote"]
+        },
+        "allowed_backends": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": ["disabled", "cloud_run_job", "gke_batch_sandbox", "managed_agent_remote"]
+          }
+        },
+        "forbidden_backends": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "timeout_env_var": { "type": "string", "minLength": 1 },
+        "default_timeout_seconds": { "type": "integer", "minimum": 1 },
+        "network_egress_env_var": { "type": "string", "minLength": 1 },
+        "default_network_egress": { "type": "string", "enum": ["deny_all", "vpc_internal_only"] },
+        "bound_skills": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

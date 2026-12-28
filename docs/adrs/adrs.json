@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0.0",
+  "project": "ReFold-Grid",
+  "generated_phase": "Phase 0 Initialization Gate",
+  "adrs": [
+    {
+      "id": "ADR-001",
+      "subsystem": "capability-registry",
+      "title": "Zero-Hardcoded 6-Tier Capability Registry & Config-Driven Deprecation Guards",
+      "status": "Accepted",
+      "decision": "Resolve all model IDs, routing profiles (standard vs quota_saver), thinking budgets, endpoints, API revisions, and deprecation rules exclusively from config/capabilities.json validated against config/capabilities.schema.json plus environment overrides.",
+      "good_cop_upside": [
+        "Zero-code hot-swapping across fast_triage, interactive_coding, orchestration, deep_async_verification, speech_translation, and sandboxed_execution.",
+        "Immediate fail-closed protection against deprecated Gemini 1.x/2.x/3-preview models and incompatible model+thinking combinations (e.g., gemini-4-carbon with xhigh).",
+        "Built-in quota_saver routing profile mitigates individual HTTP 429 exhaustion without touching source files."
+      ],
+      "bad_cop_risks": [
+        "Misconfigured JSON or env overrides could route high-cost deep_async_verification traffic to expensive tiers unexpectedly or break startup if schema checks are skipped.",
+        "Silent fallback mode (substitute_fallback) can mask stale env vars if warnings are not monitored."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Default REFOLD_DEPRECATION_MODE to fail_closed across dev, eval, and prod.",
+        "Validate config/capabilities.json against config/capabilities.schema.json in scripts/verify_init.py before every phase and CI run.",
+        "Enforce source-level checks forbidding hardcoded model strings, deprecation maps, or numeric thresholds in Python modules."
+      ],
+      "verification_gate": "python3 scripts/verify_init.py --check capabilities"
+    },
+    {
+      "id": "ADR-002",
+      "subsystem": "interactions-orchestrator",
+      "title": "Stateful Gemini Interactions API Contract (SDK >= 2.0.0, steps, Polymorphic response_format)",
+      "status": "Accepted",
+      "decision": "Standardize tiers 1-4 on google-genai >= 2.0.0 (verified 2.7.0 locally) using client.interactions.create, previous_interaction_id, background=True + client.interactions.get polling for async tiers, step-timeline parsing via interaction.steps, and polymorphic response_format.",
+      "good_cop_upside": [
+        "Server-managed 7-day state continuity via previous_interaction_id eliminates manual history re-serialization and preserves 95% prefix caching when system_instruction and tools remain constant.",
+        "Native background=True execution prevents HTTP gateway timeouts on long-running structural verification tasks.",
+        "Typed step parsing (model_output vs thought vs function_call) avoids brittle trailing-index assumptions."
+      ],
+      "bad_cop_risks": [
+        "Switching models mid-chain shares conversation state but invalidates per-model KV caches.",
+        "Single-region locations (e.g., us-central1) and uppercase thinking_level values return HTTP 400 on Interactions endpoints.",
+        "store=True retains prompts/outputs server-side for 7 days, conflicting with Zero Data Retention (ZDR) workloads unless disabled."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Constrain REFOLD_GEMINI_LOCATION to global, us, or eu in capabilities.schema.json and validate lowercase thinking_level at startup.",
+        "Reject legacy response_mime_type, legacy .outputs field access, and forbidden Api-Revision: 2026-05-07 fail-closed.",
+        "Batch turns per model within each capability tier before handing off concise summaries across tiers."
+      ],
+      "verification_gate": "python3 scripts/verify_init.py --check interactions-contract"
+    },
+    {
+      "id": "ADR-003",
+      "subsystem": "progressive-skill-binding",
+      "title": "Workspace-Scoped .agents/skills/ Precedence & 3-Tier Progressive Disclosure",
+      "status": "Accepted",
+      "decision": "Vendor only non-deprecated Apache-2.0 google/skills into .agents/skills/ (Priority #1) backed by SHA256 digests in skills.lock.json and .agents/skills.json (Priority #2), reading YAML frontmatter first and loading SKILL.md bodies, references/*.md, and CLI --help only on demand.",
+      "good_cop_upside": [
+        "Workspace Priority #1 deterministically overrides global ~/.gemini/config/skills/ without mutating the user's 86 global skill symlinks.",
+        "Progressive disclosure keeps idle prompt overhead minimal while preserving full reference depth when a skill fires.",
+        "Caught and excluded deprecated google-cloud-solution-agentic-ai-data-science-workflow (category: Hidden) prior to binding."
+      ],
+      "bad_cop_risks": [
+        "Unpinned runtime skill downloads (e.g., finding-google-skills live curl from main) introduce prompt-drift and GitHub rate-limit risks.",
+        "Vendored skill copies require deliberate lockfile updates when upstream google/skills advances."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Pin commit d2539b36e10eaa0bdf82cd317e7c2474e36b86a1 and verify every per-file SHA256 + tree_sha256 in scripts/verify_init.py.",
+        "Prohibit runtime curl skill fetching in CI/prod via AGENTS.md."
+      ],
+      "verification_gate": "python3 scripts/verify_init.py --check skills-lock"
+    },
+    {
+      "id": "ADR-004",
+      "subsystem": "speech-translation-gateway",
+      "title": "Bidirectional Live API WebSocket Gateway for Speech & Translation Tier",
+      "status": "Quarantined",
+      "decision": "Bind gemini-live-api (v1.1.2) and configure speech_translation in capabilities.json (gemini-4-live-translate / BidiGenerateContent), but gate live microphone/audio WebSocket streaming to opt-in Phase 2+ sandbox sessions.",
+      "good_cop_upside": [
+        "Sub-second bidirectional voice narration, barge-in handling, session resumption, and real-time multilingual lab translation.",
+        "Clean separation from unary/stateful Interactions tiers."
+      ],
+      "bad_cop_risks": [
+        "Long-lived WebSockets require ADC bearer-token refresh, regional vs global endpoint matching (gemini-3.8-live regional vs gemini-4-live-translate global), and explicit audio privacy consent.",
+        "WebSocket 1008/1011/goAway drops and output_transcription leaks if unhandled."
+      ],
+      "disposition": "SANDBOX_ONLY",
+      "mitigations": [
+        "Keep speech_translation disabled by default until Phase 2 audio-consent and ADC token-refresh harnesses are approved.",
+        "Validate allowed_live_locations in config/capabilities.json before opening any WebSocket session."
+      ],
+      "verification_gate": "python3 scripts/verify_init.py --check capabilities"
+    },
+    {
+      "id": "ADR-005",
+      "subsystem": "sandboxed-compute-grid",
+      "title": "Isolated Container & Batch Compute Grid (Rejecting Bare Local Subprocess Execution)",
+      "status": "Accepted",
+      "decision": "Restrict sandboxed_execution to isolated backends (cloud_run_job, gke_batch_sandbox, managed_agent_remote, or disabled by default) with deny_all network egress; permanently forbid local python -I subprocess or host_shell execution of model-generated code.",
+      "good_cop_upside": [
+        "Hardware/kernel-isolated execution for protein structure scoring, RMSD/pLDDT computation, and untrusted analysis scripts.",
+        "Scales cleanly from zero-cost disabled local mode to Cloud Run Jobs or GKE Batch/HPC GPU/TPU pools."
+      ],
+      "bad_cop_risks": [
+        "Bare local subprocesses (python -I) do not isolate filesystem reads, network exfiltration, or syscalls.",
+        "Unbounded GKE/Cloud Run batch jobs can incur runaway GPU/compute spend without hard timeouts and IAM scoping."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Default REFOLD_SANDBOX_BACKEND=disabled and REFOLD_SANDBOX_NETWORK_EGRESS=deny_all.",
+        "Enforce forbidden_backends: [local_subprocess, python_isolated_flag, host_shell] in capabilities.schema.json and verify_init.py.",
+        "Require Plan & Confirm IAM review (iam-helper-for-policy-management) and hard REFOLD_SANDBOX_TIMEOUT_SECONDS ceilings."
+      ],
+      "verification_gate": "python3 scripts/verify_init.py --check sandbox-policy"
+    },
+    {
+      "id": "ADR-006",
+      "subsystem": "science-and-ui-packs",
+      "title": "Optional Marketplace Science Packs & CSP-Safe Generative UI",
+      "status": "Accepted",
+      "decision": "Use built-in generative_ui (allowlisted Tailwind + semantic CSS variables) for visual folding/grid telemetry, and declare Marketplace packs (structural-biology, scientific-literature, boost) in .agents/skills.json as UNVERIFIED optional add-ons.",
+      "good_cop_upside": [
+        "Leverages official Structural Biology and Scientific Literature plugins when user-installed without reinventing sequence/pathway wrappers.",
+        "CSP-compliant, theme-adaptive HTML widgets work out-of-the-box in Antigravity."
+      ],
+      "bad_cop_risks": [
+        "Local Python environment currently lacks scipy and biopython (verified NOT_INSTALLED; numpy 2.4.6 installed), and Marketplace plugins require explicit user installation/sign-in.",
+        "External CDN scripts in UI artifacts fail Antigravity CSP."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Never auto-install Marketplace plugins; record them in STATUS.md UNVERIFIED ledger until explicitly added by the user.",
+        "Pin scientific Python dependencies in an isolated uv lockfile in Phase 1 rather than mutating system Python."
+      ],
+      "verification_gate": "python3 scripts/verify_init.py --check skills-lock"
+    },
+    {
+      "id": "ADR-007",
+      "subsystem": "quota-resilient-handoff",
+      "title": "Quota-Safe Sequential Execution & Credential-Free STATUS/PROGRESS Ledgers",
+      "status": "Accepted",
+      "decision": "Maintain STATUS.md (snapshot + git SHA + skill digests + UNVERIFIED exit-code ledger + single-command AGY_ACCOUNT resume block) and append-only PROGRESS.md at every phase boundary and immediately on HTTP 429 quota events.",
+      "good_cop_upside": [
+        "Zero lost work across 168-hour individual model quota resets or account switches.",
+        "Deterministic disk/git reconciliation prevents hallucinated progress after interrupted turns."
+      ],
+      "bad_cop_risks": [
+        "Accidental token/API-key leakage into markdown handoff files if environment dumps are pasted raw.",
+        "Stale STATUS.md snapshots if git SHA or file digests are not verified programmatically."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Enforce secret-pattern scanning across STATUS.md, PROGRESS.md, and all tracked files in scripts/verify_init.py.",
+        "Default to sequential or bounded sub-agent execution and support REFOLD_ROUTING_PROFILE=quota_saver."
+      ],
+      "verification_gate": "python3 scripts/verify_init.py --check handoff-ledgers"
+    },
+    {
+      "id": "ADR-008",
+      "subsystem": "unbounded-swarms-and-copyleft-sources",
+      "title": "Exclusion of Session-Wide Autonomous Swarms & Unlicensed/Copyleft Code",
+      "status": "Rejected",
+      "decision": "Reject session-wide standing swarm modes, unpinned remote skill scripts, and any code/assets from GPL-2.0, GPL-3.0, unlicensed (null), or UNVERIFIED external repositories in ReFold-Grid runtime and tooling.",
+      "good_cop_upside": [
+        "Rapid ad-hoc ideation when run in throwaway scratch sandboxes."
+      ],
+      "bad_cop_risks": [
+        "Triggers immediate multi-agent HTTP 429 quota exhaustion (observed empirically in prior session), nondeterministic merge drift, and copyleft/IP contamination."
+      ],
+      "disposition": "REJECT",
+      "mitigations": [
+        "Enforce Apache-2.0 + clean-room MIT attribution in LICENSE and NOTICE.",
+        "Block quarantined skill names and unlicensed assets in scripts/verify_init.py."
+      ],
+      "verification_gate": "python3 scripts/verify_init.py --check quarantine"
+    }
+  ]
+}

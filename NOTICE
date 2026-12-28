@@ -1,0 +1,29 @@
+ReFold-Grid
+Copyright 2026 Contributors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+
+========================================================================
+Third-Party & Upstream Attributions
+========================================================================
+
+1. google/skills (https://github.com/google/skills)
+   - License: Apache License, Version 2.0 (see LICENSE)
+   - Pinned Commit: d2539b36e10eaa0bdf82cd317e7c2474e36b86a1
+   - Scope: Eight non-deprecated skill directories vendored unchanged under
+     `.agents/skills/` and verified by SHA256 in `skills.lock.json`:
+     * gemini-interactions-api (v2.1.1)
+     * gemini-live-api (v1.1.2)
+     * gemini-agents-api (v1.0.3)
+     * gemini-api (v1.0.8)
+     * gke-batch-hpc
+     * cloud-run-basics (v1.2.1)
+     * iam-helper-for-policy-management
+     * agent-platform-eval-flywheel
+
+2. Provenance Boundary
+   - Zero code, prompts, or assets are included from deprecated skills
+     (`google-cloud-solution-agentic-ai-data-science-workflow`), high-variance
+     persona/swarm packs, `GPL-2.0`/`GPL-3.0` repositories, or unlicensed
+     (`null`) repositories.
