@@ -74,3 +74,13 @@
 - **Step 3 & Step 4 (Telemetry Deltas & Final Good Cop / Bad Cop Adjudication):**
   - Computed Phase 4 vs Phase 3 deltas: unit test runner latency `0.547s` vs `2.288s` (`-1.741s`, `-76.1%`), error rate `0.0%` (`Δ = 0.0%`), cost `$0.0000` (`Δ = $0.0000`), falsification trap catch rate `5/5 = 100.0%` (`Δ = 0.0%`), Pareto survivor retention `2/2 = 100.0%` (`0.0%` false-positive rate).
   - Adjudicated `ADR-001`..`ADR-013`: `11` `MERGED / VERIFIED`, `ADR-004` `QUARANTINED (Enforced)`, `ADR-008` `REJECTED (Enforced)`; recorded 3 exact production remediation commands and `AGY_ACCOUNT` resume block in `STATUS.md`.
+
+### 2026-12-28T14:46–14:52+05:30 — Phase 4 Addendum: Fresh Clean-State Re-Verification, Fixture vs. Live Split & 90s Demo Checklist
+- **Status:** `DONE` — Confirmed **`CONDITIONAL GO`** (`GO` offline/fixture-replay; `CONDITIONAL GO` live cloud `REFOLD_ENV=prod` / `REFOLD_IO_MODE=live_stream`) with zero runtime/config/skill/test mutations.
+- **Fresh Clean-State Re-Run (`PYTHONPYCACHEPREFIX=/tmp/refold_p4_clean`):**
+  - `python3 scripts/verify_init.py` → `exit_code=0`, `0.4860s` (`20 pass, 0 fail, 5 unverified/blocked`; `57/57` skill files SHA256-matched)
+  - `python3 scripts/lint_and_typecheck.py` → `exit_code=0`, `0.0811s` (`PASS: 0 errors`, `node --check workbench.js` `exit_code=0`)
+  - `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v` → `exit_code=0`, `0.7738s` wall / `0.551s` runner (`29/29 OK`, `-1.737s` / `-75.9%` vs Phase 3)
+  - `python3 scripts/run_offline_evals.py` → `exit_code=0`, `0.0819s` (`4/4 PASS`, `5/5` traps killed, `2/2` Pareto survivors retained, `0.0%` FP rate, `cost_usd=0.0000`)
+  - Explicit external binary checks: `ruff`, `mypy`, `tsc`, `pyright`, `eslint`, `flake8`, `codex` → `exit_code=127` (`UNVERIFIED`); `gcloud`, `gh` → `exit_code=1` (`BLOCKED`).
+  - Verified AST import boundary: `0` `subprocess` imports across all `13` compute/orchestration/UI modules (`skills.py:10` allowlisted `[binary, "--help"]` with `shell=False` only); `0` non-fixture PII or git-history secrets; validated 4-step 90-second offline-replay demo (`0.0049s` pipeline+workbench+TTS redaction execution in `/tmp`, cleaned afterward).
