@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://refold-grid.local/schemas/multimodal.schema.json",
+  "title": "ReFold-Grid Multimodal I/O, Replay & Boundary Redaction Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "io_mode",
+    "adapters",
+    "sse_stream",
+    "boundary_redaction"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "io_mode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["env_var", "default_mode", "allowed_modes", "replay_fixture_env_var", "default_replay_fixture"],
+      "properties": {
+        "env_var": { "type": "string", "minLength": 1 },
+        "default_mode": { "type": "string", "enum": ["fixture_replay", "live_stream"] },
+        "allowed_modes": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "enum": ["fixture_replay", "live_stream"] }
+        },
+        "replay_fixture_env_var": { "type": "string", "minLength": 1 },
+        "default_replay_fixture": { "type": "string", "minLength": 1 }
+      }
+    },
+    "adapters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["live_bidi_session", "speech_to_speech_translation", "async_speech_synthesis"],
+      "properties": {
+        "live_bidi_session": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled_env_var",
+            "default_enabled",
+            "capability_tier",
+            "max_frame_bytes",
+            "reconnect_policy"
+          ],
+          "properties": {
+            "enabled_env_var": { "type": "string", "minLength": 1 },
+            "default_enabled": { "type": "boolean" },
+            "capability_tier": { "type": "string", "minLength": 1 },
+            "max_frame_bytes": { "type": "integer", "minimum": 256 },
+            "reconnect_policy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["max_reconnects", "initial_backoff_ms", "backoff_multiplier", "max_backoff_ms", "recoverable_codes"],
+              "properties": {
+                "max_reconnects": { "type": "integer", "minimum": 1 },
+                "initial_backoff_ms": { "type": "number", "minimum": 0 },
+                "backoff_multiplier": { "type": "number", "minimum": 1.0 },
+                "max_backoff_ms": { "type": "number", "minimum": 0 },
+                "recoverable_codes": { "type": "array", "minItems": 1, "items": { "type": "integer" } }
+              }
+            }
+          }
+        },
+        "speech_to_speech_translation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled_env_var",
+            "default_enabled",
+            "capability_tier",
+            "supported_locales",
+            "latency_budget_ms"
+          ],
+          "properties": {
+            "enabled_env_var": { "type": "string", "minLength": 1 },
+            "default_enabled": { "type": "boolean" },
+            "capability_tier": { "type": "string", "minLength": 1 },
+            "supported_locales": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+            "latency_budget_ms": { "type": "integer", "minimum": 50 }
+          }
+        },
+        "async_speech_synthesis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled_env_var",
+            "default_enabled",
+            "capability_tier",
+            "max_input_chars",
+            "audio_encoding"
+          ],
+          "properties": {
+            "enabled_env_var": { "type": "string", "minLength": 1 },
+            "default_enabled": { "type": "boolean" },
+            "capability_tier": { "type": "string", "minLength": 1 },
+            "max_input_chars": { "type": "integer", "minimum": 32 },
+            "audio_encoding": { "type": "string", "enum": ["LINEAR16", "MP3", "OGG_OPUS"] }
+          }
+        }
+      }
+    },
+    "sse_stream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retry_ms", "heartbeat_interval_ms"],
+      "properties": {
+        "retry_ms": { "type": "integer", "minimum": 100 },
+        "heartbeat_interval_ms": { "type": "integer", "minimum": 1000 }
+      }
+    },
+    "boundary_redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["secret_replacement", "pii_replacement", "patterns"],
+      "properties": {
+        "secret_replacement": { "type": "string", "minLength": 1 },
+        "pii_replacement": { "type": "string", "minLength": 1 },
+        "patterns": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rule_id", "category", "regex"],
+            "properties": {
+              "rule_id": { "type": "string", "minLength": 1 },
+              "category": { "type": "string", "enum": ["secret", "pii"] },
+              "regex": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

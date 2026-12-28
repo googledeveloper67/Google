@@ -18,6 +18,8 @@ from .errors import (
     InteractionContractError,
     InteractionTimeoutError,
     MissingCredentialOrScopeError,
+    MultimodalDisabledError,
+    MultimodalTransportError,
     PipelineExecutionError,
     ProvenanceValidationError,
     RefoldConfigError,
@@ -25,6 +27,7 @@ from .errors import (
     RetryableTransportError,
     StageTimeoutError,
     TokenCeilingExceededError,
+    UnsupportedLocaleError,
 )
 from .falsification import (
     AdversarialFalsifier,
@@ -61,6 +64,27 @@ from .surrogate import (
     SurrogateComputeOutput,
     SurrogateComputeRunner,
     compute_pareto_ranks,
+)
+from .multimodal import (
+    AsyncSpeechSynthesisAdapter,
+    BidiLiveSessionAdapter,
+    BidiStreamFrame,
+    FixtureReplayStreamTransport,
+    MultimodalStreamTransport,
+    SpeechSynthesisJob,
+    SpeechTranslationAdapter,
+    TranslationTurnResult,
+    load_multimodal_config,
+)
+from .redaction import BoundaryRedactor, CompiledRedactionRule, ScrubResult
+from .workbench import (
+    WorkbenchApplication,
+    WorkbenchHttpResponse,
+    build_pareto_svg_model,
+    compile_tokens_to_css_vars,
+    compute_evidence_diff,
+    create_workbench_http_server,
+    load_design_tokens,
 )
 
 __all__ = [

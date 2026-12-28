@@ -175,6 +175,106 @@
         "Block quarantined skill names and unlicensed assets in scripts/verify_init.py."
       ],
       "verification_gate": "python3 scripts/verify_init.py --check quarantine"
+    },
+    {
+      "id": "ADR-009",
+      "subsystem": "workbench-tokens-and-pareto-svg",
+      "title": "Declarative Design Tokens & Non-Color-Encoded SVG Pareto Frontier",
+      "status": "Accepted",
+      "decision": "Drive all workbench typography, tabular numerals, >= 7:1 body contrast, status glyphs, and SVG Pareto plots from config/design_tokens.json with zero gradients or hardcoded demo copy.",
+      "good_cop_upside": [
+        "Deterministic layout alignment on scientific tables via tabular-nums.",
+        "Zero external frontend bundle or CDN dependency."
+      ],
+      "bad_cop_risks": [
+        "Large SVG node counts increase layout latency.",
+        "Color-only scatter plots fail color-vision deficiency and screen-reader accessibility."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Encode SURVIVED as circle + [PASS] and KILLED as cross + [KILL] with tabindex=0 and aria-label.",
+        "Show [RETRY] status banner during stream reconnect."
+      ],
+      "verification_gate": "python3 scripts/lint_and_typecheck.py"
+    },
+    {
+      "id": "ADR-010",
+      "subsystem": "evidence-diff-and-artifact-drawer",
+      "title": "Structured +/-/= Evidence Diffs & Lazy SHA256-Keyed Artifact Drawer",
+      "status": "Accepted",
+      "decision": "Compute explicit +/-/= provenance and invariant diffs server-side and fetch raw run artifacts lazily on drawer selection.",
+      "good_cop_upside": [
+        "Fast initial workbench paint regardless of raw artifact log size.",
+        "Auditors inspect exact CSV/JSON payloads without leaving the UI."
+      ],
+      "bad_cop_risks": [
+        "Eager payload loading stalls UI.",
+        "Drawer focus loss or missing aria-expanded harms keyboard accessibility."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Lazy fetch per filename, SHA256 cache header, Escape-to-close, and visible :focus-visible ring."
+      ],
+      "verification_gate": "PYTHONPATH=src python3 -m unittest tests/test_workbench_ui_and_sse.py"
+    },
+    {
+      "id": "ADR-011",
+      "subsystem": "live-bidi-and-s2s-translation-adapter",
+      "title": "Transport-Agnostic Bidirectional Live Session & Speech-to-Speech Translation",
+      "status": "Accepted",
+      "decision": "Abstract WebSocket BidiGenerateContent behind MultimodalStreamTransport with exponential-backoff session resumption, barge-in handling, BCP-47 locale allowlist, and mandatory synchronized captions.",
+      "good_cop_upside": [
+        "Supports wet-lab hands-free voice queries and multilingual translation without coupling UI to transport sockets."
+      ],
+      "bad_cop_risks": [
+        "WebSocket 1006/1011/goAway disconnects drop turns.",
+        "Audio-only responses fail deaf/noisy-lab accessibility.",
+        "Frame bloat spikes >600ms latency budget."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Cap frames at 64 KiB, auto-reconnect with resumption_token, flag latency > 600ms, and emit aria-live=polite text captions on every frame."
+      ],
+      "verification_gate": "PYTHONPATH=src python3 -m unittest tests/test_redaction_and_multimodal.py"
+    },
+    {
+      "id": "ADR-012",
+      "subsystem": "async-speech-synthesis-adapter",
+      "title": "Redacted Asynchronous Speech Synthesis with Cancellation & Idempotency",
+      "status": "Accepted",
+      "decision": "Run speech synthesis asynchronously with pre-dispatch PII/secret redaction, SHA256 job deduplication, and explicit user-initiated playback.",
+      "good_cop_upside": [
+        "Non-blocking spoken summaries of Pareto and falsification outcomes."
+      ],
+      "bad_cop_risks": [
+        "Auto-play disrupts screen readers.",
+        "Unredacted prompts risk speaking secrets or researcher PII aloud."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Scrub text via BoundaryRedactor prior to synthesis, forbid auto-play, and support CancellationToken abort."
+      ],
+      "verification_gate": "PYTHONPATH=src python3 -m unittest tests/test_redaction_and_multimodal.py"
+    },
+    {
+      "id": "ADR-013",
+      "subsystem": "io-boundary-redaction-and-fixture-replay",
+      "title": "Ingress/Egress PII+Secret Redactor & Config-Toggled Fixture-Replay Mode",
+      "status": "Accepted",
+      "decision": "Default REFOLD_IO_MODE=fixture_replay for deterministic zero-quota testing and scrub all HTTP, SSE, and multimodal frames through BoundaryRedactor.",
+      "good_cop_upside": [
+        "100% offline E2E testability with zero API spend.",
+        "Defense-in-depth scrubbing of keys, tokens, SA emails, personal emails, and phone numbers."
+      ],
+      "bad_cop_risks": [
+        "SSE disconnects risk missed updates without cursor.",
+        "Regex backtracking risk if patterns are unbounded."
+      ],
+      "disposition": "ACCEPT_WITH_GUARDRAILS",
+      "mitigations": [
+        "Use bounded linear regexes in config/multimodal.json and support SSE Last-Event-ID cursor resumption."
+      ],
+      "verification_gate": "PYTHONPATH=src python3 -m unittest tests/test_workbench_ui_and_sse.py"
     }
   ]
 }

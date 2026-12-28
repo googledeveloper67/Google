@@ -61,3 +61,19 @@ class StageTimeoutError(RefoldGridError, TimeoutError):
 
 class PipelineExecutionError(RefoldGridError):
     """Raised when a pipeline stage fails closed."""
+
+
+class MultimodalDisabledError(RefoldGridError, PermissionError):
+    """Raised when a disabled multimodal capability adapter is invoked."""
+
+
+class MultimodalTransportError(RefoldGridError):
+    """Raised on unrecoverable WebSocket/stream transport failure."""
+
+    def __init__(self, message: str, *, close_code: int = 1006) -> None:
+        super().__init__(message)
+        self.close_code = close_code
+
+
+class UnsupportedLocaleError(RefoldConfigError):
+    """Raised when a speech translation locale is outside configured supported_locales."""

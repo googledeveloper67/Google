@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReFold-Grid Scientific Workbench</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/workbench.css">
+</head>
+<body>
+  <header class="wb-topbar" role="banner">
+    <div class="wb-topbar-left">
+      <h1 class="wb-title">ReFold-Grid // Scientific Workbench</h1>
+      <label class="wb-label" for="run-selector">Run</label>
+      <select id="run-selector" class="wb-select" aria-label="Select pipeline run"></select>
+    </div>
+    <div class="wb-telemetry" aria-label="Stream and boundary telemetry">
+      <span id="io-mode-badge" class="wb-badge" role="status" aria-live="polite">[UNV] IO:--</span>
+      <span id="stream-status-badge" class="wb-badge" role="status" aria-live="polite">[LIVE] IDLE</span>
+      <span id="redaction-badge" class="wb-badge wb-num" role="status" aria-live="polite">Redacted: 0</span>
+    </div>
+  </header>
+
+  <main class="wb-grid" role="main">
+    <section class="wb-panel" aria-labelledby="pareto-heading">
+      <div class="wb-panel-header">
+        <h2 id="pareto-heading" class="wb-panel-title">Pareto Frontier &amp; Falsification Matrix</h2>
+        <span id="summary-metrics" class="wb-meta wb-num"></span>
+      </div>
+      <div id="pareto-svg-container" class="wb-svg-wrap" role="region" aria-label="Pareto frontier plot"></div>
+      <div class="wb-table-wrap">
+        <table class="wb-table wb-num" aria-label="Evaluated candidates">
+          <thead>
+            <tr>
+              <th scope="col">Status</th>
+              <th scope="col">Candidate</th>
+              <th scope="col">Rank</th>
+              <th scope="col">Score</th>
+              <th scope="col">pLDDT</th>
+              <th scope="col">PAE (A)</th>
+              <th scope="col">ddG</th>
+              <th scope="col">Solub.</th>
+              <th scope="col">Clashes</th>
+              <th scope="col">Kill Codes</th>
+            </tr>
+          </thead>
+          <tbody id="candidates-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="wb-sidebar" aria-label="Evidence diff, artifact drawer, and multimodal console">
+      <section class="wb-panel" aria-labelledby="diff-heading">
+        <div class="wb-panel-header">
+          <h2 id="diff-heading" class="wb-panel-title">Evidence &amp; Invariant Diff</h2>
+          <span id="selected-candidate-label" class="wb-meta wb-mono"></span>
+        </div>
+        <pre id="evidence-diff-view" class="wb-diff wb-mono wb-num" tabindex="0" aria-live="polite"></pre>
+      </section>
+
+      <section class="wb-panel" aria-labelledby="drawer-heading">
+        <div class="wb-panel-header">
+          <h2 id="drawer-heading" class="wb-panel-title">Versioned Artifact Drawer</h2>
+          <button id="drawer-toggle" class="wb-btn" type="button" aria-expanded="false" aria-controls="artifact-drawer-body">Toggle Raw</button>
+        </div>
+        <div id="artifact-list" class="wb-artifact-tabs" role="tablist" aria-label="Run artifacts"></div>
+        <div id="artifact-drawer-body" class="wb-drawer" hidden>
+          <pre id="artifact-raw-content" class="wb-raw wb-mono" tabindex="0"></pre>
+        </div>
+      </section>
+
+      <section class="wb-panel" aria-labelledby="mm-heading">
+        <div class="wb-panel-header">
+          <h2 id="mm-heading" class="wb-panel-title">Multimodal Lab Console (Captioned)</h2>
+        </div>
+        <div class="wb-controls">
+          <label class="wb-label" for="s2s-locale">Target Locale</label>
+          <select id="s2s-locale" class="wb-select">
+            <option value="ja-JP">ja-JP</option>
+            <option value="de-DE">de-DE</option>
+            <option value="fr-FR">fr-FR</option>
+            <option value="es-ES">es-ES</option>
+            <option value="hi-IN">hi-IN</option>
+          </select>
+          <button id="btn-replay-bidi" class="wb-btn" type="button">Bidi Turn</button>
+          <button id="btn-translate" class="wb-btn" type="button">Translate</button>
+          <button id="btn-tts" class="wb-btn" type="button">Speak Summary</button>
+        </div>
+        <div id="mm-captions" class="wb-captions wb-mono" role="status" aria-live="polite"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="/workbench.js"></script>
+</body>
+</html>

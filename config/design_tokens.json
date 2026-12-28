@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0.0",
+  "typography": {
+    "font_sans": "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    "font_mono": "ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace",
+    "numeric_variant": "tabular-nums lining-nums",
+    "scale_px": {
+      "xs": 12,
+      "sm": 13,
+      "base": 14,
+      "lg": 16,
+      "xl": 20
+    }
+  },
+  "contrast_rules": {
+    "min_body_contrast_ratio": 7.0,
+    "min_badge_contrast_ratio": 4.5,
+    "require_non_color_glyph": true
+  },
+  "surfaces_and_borders": {
+    "bg_canvas": "#0b0e14",
+    "bg_panel": "#11161f",
+    "bg_elevated": "#171e2b",
+    "fg_primary": "#e6edf3",
+    "fg_muted": "#9aa6b2",
+    "border_subtle": "#263042",
+    "focus_ring": "#58a6ff"
+  },
+  "status_badges": {
+    "VERIFIED": {
+      "label": "VERIFIED",
+      "glyph": "[OK]",
+      "fg": "#7ee787",
+      "bg": "#0f2d1a",
+      "border": "#238636",
+      "aria_role": "status"
+    },
+    "SURVIVED": {
+      "label": "SURVIVED",
+      "glyph": "[PASS]",
+      "fg": "#7ee787",
+      "bg": "#0f2d1a",
+      "border": "#2ea043",
+      "aria_role": "status"
+    },
+    "KILLED": {
+      "label": "KILLED",
+      "glyph": "[KILL]",
+      "fg": "#ffa198",
+      "bg": "#3b1219",
+      "border": "#da3633",
+      "aria_role": "status"
+    },
+    "UNVERIFIED": {
+      "label": "UNVERIFIED",
+      "glyph": "[UNV]",
+      "fg": "#f2cc60",
+      "bg": "#342607",
+      "border": "#9e6a03",
+      "aria_role": "status"
+    },
+    "BLOCKED": {
+      "label": "BLOCKED",
+      "glyph": "[BLK]",
+      "fg": "#ff7b72",
+      "bg": "#3d1308",
+      "border": "#bd561d",
+      "aria_role": "alert"
+    },
+    "STREAMING": {
+      "label": "STREAMING",
+      "glyph": "[LIVE]",
+      "fg": "#79c0ff",
+      "bg": "#0c2545",
+      "border": "#1f6feb",
+      "aria_role": "status"
+    },
+    "RECONNECTING": {
+      "label": "RECONNECTING",
+      "glyph": "[RETRY]",
+      "fg": "#d2a8ff",
+      "bg": "#271547",
+      "border": "#8957e5",
+      "aria_role": "alert"
+    }
+  },
+  "pareto_chart": {
+    "width": 640,
+    "height": 300,
+    "padding": 44,
+    "x_metric": "pae_interface",
+    "y_metric": "plddt_mean",
+    "x_direction": "minimize",
+    "y_direction": "maximize",
+    "survived_shape": "circle",
+    "killed_shape": "cross",
+    "frontier_stroke": "#58a6ff"
+  },
+  "evidence_diff": {
+    "added_prefix": "+",
+    "removed_prefix": "-",
+    "unchanged_prefix": "=",
+    "added_fg": "#7ee787",
+    "removed_fg": "#ffa198"
+  },
+  "zero_slop_lint_rules": {
+    "forbidden_css_substrings": [
+      "linear-gradient",
+      "radial-gradient",
+      "conic-gradient",
+      "backdrop-filter"
+    ],
+    "forbidden_ui_substrings": [
+      "Welcome to our",
+      "Supercharge your",
+      "Book a demo",
+      "Get started for free",
+      "CAND-PARETO-ALPHA",
+      "P0DOW4",
+      "7SH6"
+    ],
+    "required_a11y_tokens": [
+      "tabular-nums",
+      ":focus-visible",
+      "prefers-reduced-motion",
+      "aria-live",
+      "role=\"status\""
+    ]
+  }
+}

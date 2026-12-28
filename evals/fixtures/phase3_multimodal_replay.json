@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "bidi_session": {
+    "session_id": "bidi-replay-001",
+    "resumption_token": "resume-tok-alpha-01",
+    "frames": [
+      {
+        "seq": 1,
+        "event_type": "server_transcript",
+        "transcript": "CAND-PARETO-ALPHA survived falsification with pLDDT 93.4; contact lead researcher@institute.org for wet-lab assay.",
+        "audio_b64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=",
+        "latency_ms": 185.0
+      }
+    ]
+  },
+  "speech_translation": {
+    "en-US->ja-JP": {
+      "translated_transcript": "CAND-PARETO-ALPHA は pLDDT 93.4 で反証テストを通過しました。",
+      "translated_audio_b64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=",
+      "latency_ms": 310.0
+    },
+    "en-US->de-DE": {
+      "translated_transcript": "CAND-PARETO-ALPHA hat die Falsifizierung mit pLDDT 93.4 bestanden.",
+      "translated_audio_b64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=",
+      "latency_ms": 275.0
+    }
+  },
+  "async_tts": {
+    "audio_encoding": "LINEAR16",
+    "audio_b64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=",
+    "duration_ms": 1420
+  }
+}

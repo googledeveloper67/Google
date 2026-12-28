@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "io_mode": {
+    "env_var": "REFOLD_IO_MODE",
+    "default_mode": "fixture_replay",
+    "allowed_modes": [
+      "fixture_replay",
+      "live_stream"
+    ],
+    "replay_fixture_env_var": "REFOLD_MULTIMODAL_FIXTURE_PATH",
+    "default_replay_fixture": "evals/fixtures/phase3_multimodal_replay.json"
+  },
+  "adapters": {
+    "live_bidi_session": {
+      "enabled_env_var": "REFOLD_AUDIO_BIDI_ENABLED",
+      "default_enabled": true,
+      "capability_tier": "speech_translation",
+      "max_frame_bytes": 65536,
+      "reconnect_policy": {
+        "max_reconnects": 3,
+        "initial_backoff_ms": 100.0,
+        "backoff_multiplier": 2.0,
+        "max_backoff_ms": 1000.0,
+        "recoverable_codes": [
+          1006,
+          1011,
+          1012,
+          1013
+        ]
+      }
+    },
+    "speech_to_speech_translation": {
+      "enabled_env_var": "REFOLD_S2S_TRANSLATION_ENABLED",
+      "default_enabled": true,
+      "capability_tier": "speech_translation",
+      "supported_locales": [
+        "en-US",
+        "de-DE",
+        "ja-JP",
+        "fr-FR",
+        "es-ES",
+        "hi-IN"
+      ],
+      "latency_budget_ms": 600
+    },
+    "async_speech_synthesis": {
+      "enabled_env_var": "REFOLD_ASYNC_TTS_ENABLED",
+      "default_enabled": true,
+      "capability_tier": "fast_triage",
+      "max_input_chars": 4096,
+      "audio_encoding": "LINEAR16"
+    }
+  },
+  "sse_stream": {
+    "retry_ms": 1500,
+    "heartbeat_interval_ms": 15000
+  },
+  "boundary_redaction": {
+    "secret_replacement": "[REDACTED_SECRET]",
+    "pii_replacement": "[REDACTED_PII]",
+    "patterns": [
+      {
+        "rule_id": "GCP_API_KEY",
+        "category": "secret",
+        "regex": "AIza[0-9A-Za-z_-]{35}"
+      },
+      {
+        "rule_id": "OAUTH_ACCESS_TOKEN",
+        "category": "secret",
+        "regex": "ya29\\.[0-9A-Za-z._-]+"
+      },
+      {
+        "rule_id": "BEARER_HEADER_VALUE",
+        "category": "secret",
+        "regex": "(?i)Bearer\\s+[A-Za-z0-9._~+/=-]{8,}"
+      },
+      {
+        "rule_id": "PRIVATE_KEY_PEM",
+        "category": "secret",
+        "regex": "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\\s\\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"
+      },
+      {
+        "rule_id": "SERVICE_ACCOUNT_EMAIL",
+        "category": "secret",
+        "regex": "[A-Za-z0-9._-]+@[A-Za-z0-9-]+\\.iam\\.gserviceaccount\\.com"
+      },
+      {
+        "rule_id": "EMAIL_ADDRESS",
+        "category": "pii",
+        "regex": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+      },
+      {
+        "rule_id": "PHONE_NUMBER",
+        "category": "pii",
+        "regex": "(?:\\+?[1-9][0-9]{0,2}[ -]?)?\\(?[0-9]{3}\\)?[ -][0-9]{3}[ -][0-9]{4}"
+      }
+    ]
+  }
+}
