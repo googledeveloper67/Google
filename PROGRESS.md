@@ -26,3 +26,14 @@
 - **Status:** `DONE` (still paused at Phase 0 gate awaiting explicit Phase 1 approval)
 - Verified user installation of `antigravity-plugins-official/plugin/structural-biology` (`v1.3.0`, Apache-2.0, 18 skills + interactive 3D Mol* `biomolecular-structure-viewer` sidecar + Science Visualization Priority Rules).
 - Promoted `structural-biology` from `UNVERIFIED` to `VERIFIED` in `.agents/skills.json` and `STATUS.md`.
+
+### 2026-12-28T14:08–14:15+05:30 — Phase 1: Core Declarative Engine, Policy Router, Provenance & Offline Evals
+- **Status:** `DONE` (committed at `2c778247e0ac43bc1a1ac9d2f2808f6117d82d6b`)
+- Extended `config/capabilities.schema.json`, `config/capabilities.json`, and `.env.example` (`40/40` env vars mapped) with `task_class_bindings`, per-tier `concurrency_cap` & `input_token_ceiling`, `polling_policy`, `retry_policy`, and `required_scopes_by_env` (`REFOLD_GRANTED_SCOPES`).
+- Added externalized provenance schema & policy (`config/provenance.schema.json`, `config/provenance_policy.json`).
+- Implemented `src/refold_grid/{errors,config,interactions,router,provenance,skills,__init__}.py` with zero hardcoded model literals, legacy field access, or dev-script imports.
+- Wired dev-only `scripts/run_offline_evals.py`, `evals/experiments.json` (`fixture_sha256: 882ff361a2d0887b8757bf832f35067933b9723cd2db7e8ed1cfc6830466dc44`), 3 eval cases, and 4 test modules under `tests/`.
+- Verified all Phase 1 gates:
+  - `python3 scripts/verify_init.py` → `exit_code=0` (`19 pass, 0 fail, 5 unverified/blocked`)
+  - `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v` → `exit_code=0` (`16/16 OK`)
+  - `python3 scripts/run_offline_evals.py` → `exit_code=0` (`3/3 PASS`, `cost_usd=0.0000`)
