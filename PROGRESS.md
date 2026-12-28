@@ -93,3 +93,15 @@
   - Added deterministic `scripts/demo_replay.py` (`exit_code=0` in `0.0087s`, `$0.0000` spend) verifying `2/2` Pareto survivors, `5/5` trap kills, byte-identical CSV `SHA256`, `7` SVG nodes (`circle [PASS]` vs `cross [KILL]`), `3` PII/secret redactions, and fail-closed `prod` / WebSocket `1008` / HTTP `400` guards.
 - **Non-Destructive Live Provisioning Check:**
   - Probed credential booleans (`GEMINI_API_KEY=false`, `GOOGLE_CLOUD_PROJECT=false`, `REFOLD_API_AUTH_TOKEN=false`, `GOOGLE_APPLICATION_CREDENTIALS=false`) and `gcloud auth application-default print-access-token` (`exit_code=1`); explicitly marked live Cloud Run and WebSocket `live_stream` execution as `BLOCKED` (zero faked live calls; `$0.0000` billed).
+
+### 2026-12-28T15:14–15:18+05:30 — Local Deterministic Fixture-Replay & `127.0.0.1` Loopback Operator Run
+- **Status:** `DONE` (`REFOLD_ENV=dev|eval`, `REFOLD_IO_MODE=fixture_replay`, `$0.0000` spend, `dotenv_exists=false`, `0` diffs in `src/refold_grid/` and `.agents/skills/`).
+- **Step 1 & Step 2 (Preflight & Clean-State Stack):**
+  - Preflight: `git status` clean (`## main`), `57/57` `.agents/skills/*` files SHA256-matched against `skills.lock.json`, `.env` absent.
+  - `python3 scripts/verify_init.py` → `exit_code=0`, `1.4972s` (`20 pass, 0 fail, 5 unverified/blocked`)
+  - `python3 scripts/lint_and_typecheck.py` → `exit_code=0`, `0.1808s` (`PASS: 0 errors`, `node --check workbench.js` `exit_code=0`)
+  - `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v` → `exit_code=0`, `1.0351s` wall / `0.706s` runner (`29/29 OK`)
+  - `python3 scripts/run_offline_evals.py` → `exit_code=0`, `0.2384s` (`4/4 PASS`, `survived=2`, `killed=5`, `replay_identical=True`, `cost_usd=0.0000`)
+- **Step 3 (Live `127.0.0.1` Loopback Workbench Server Smoke Check):**
+  - Noted sandbox socket `connect` restriction (`[Errno 1] Operation not permitted`, `exit_code=1` inside Seatbelt); executed ephemeral loopback bind on host (`http://127.0.0.1:61280`) -> `exit_code=0` in `0.0714s`, `server_stopped_cleanly=true`.
+  - Verified `HTTP 200` across `/`, `/tokens.css`, `/api/runs/local-smoke-7sh6/state` (`7` SVG points: `2` survivors `['CAND-PARETO-ALPHA', 'CAND-PARETO-BETA']`, `5` killed traps), `/api/stream` (`Last-Event-ID: 1` resumed at `id: 2`), and `POST /api/multimodal/tts` (`redacted=3`: `Email [REDACTED_PII] token [REDACTED_SECRET] key [REDACTED_SECRET].`), plus fail-closed `REFOLD_ENV=prod` (`MissingCredentialOrScopeError`) and `REFOLD_IO_MODE=live_stream` (`MultimodalTransportError`, `close_code=1008`).
