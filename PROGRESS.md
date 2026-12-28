@@ -84,3 +84,12 @@
   - `python3 scripts/run_offline_evals.py` → `exit_code=0`, `0.0819s` (`4/4 PASS`, `5/5` traps killed, `2/2` Pareto survivors retained, `0.0%` FP rate, `cost_usd=0.0000`)
   - Explicit external binary checks: `ruff`, `mypy`, `tsc`, `pyright`, `eslint`, `flake8`, `codex` → `exit_code=127` (`UNVERIFIED`); `gcloud`, `gh` → `exit_code=1` (`BLOCKED`).
   - Verified AST import boundary: `0` `subprocess` imports across all `13` compute/orchestration/UI modules (`skills.py:10` allowlisted `[binary, "--help"]` with `shell=False` only); `0` non-fixture PII or git-history secrets; validated 4-step 90-second offline-replay demo (`0.0049s` pipeline+workbench+TTS redaction execution in `/tmp`, cleaned afterward).
+
+### 2026-12-28T15:10–15:15+05:30 — Buildathon Packaging, Domain Reconciliation, One-Shot Demo & Live-Gate Check
+- **Status:** `DONE` (`src/refold_grid/` frozen at `f02001c33933787f4d70e3352b8354d28fec9b75`; `0` runtime line diffs).
+- **Submission & Demo Artifacts Added (Docs/Scripts Only):**
+  - Authored `SUBMISSION.md` documenting problem framing, 5-stage non-overlapping architecture, non-cosmetic Gemini Interactions & Live API capabilities, `CONDITIONAL GO` honesty, and multi-phase telemetry/cost deltas.
+  - Updated `README.md` and `SUBMISSION.md` with explicit domain-agnostic reconciliation between biocatalyst PETase (`7SH6`) descriptors (`plddt_mean`, `pae_interface`, `ddg_kcal_mol`) and general electrolyte/heterogeneous catalyst descriptors via declarative `config/invariants.json` & `config/falsification_rules.json`.
+  - Added deterministic `scripts/demo_replay.py` (`exit_code=0` in `0.0087s`, `$0.0000` spend) verifying `2/2` Pareto survivors, `5/5` trap kills, byte-identical CSV `SHA256`, `7` SVG nodes (`circle [PASS]` vs `cross [KILL]`), `3` PII/secret redactions, and fail-closed `prod` / WebSocket `1008` / HTTP `400` guards.
+- **Non-Destructive Live Provisioning Check:**
+  - Probed credential booleans (`GEMINI_API_KEY=false`, `GOOGLE_CLOUD_PROJECT=false`, `REFOLD_API_AUTH_TOKEN=false`, `GOOGLE_APPLICATION_CREDENTIALS=false`) and `gcloud auth application-default print-access-token` (`exit_code=1`); explicitly marked live Cloud Run and WebSocket `live_stream` execution as `BLOCKED` (zero faked live calls; `$0.0000` billed).
