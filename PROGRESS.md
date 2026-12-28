@@ -47,3 +47,14 @@
   - `python3 scripts/verify_init.py` → `exit_code=0` (`20 pass, 0 fail, 5 unverified/blocked`)
   - `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v` → `exit_code=0` (`22/22 OK` in `0.473s`)
   - `python3 scripts/run_offline_evals.py` → `exit_code=0` (`4/4 PASS`, `candidates=7`, `pareto_rank1=4`, `survived=2`, `killed=5`, `replay_byte_identical=True`, `cost_usd=0.0000`)
+
+### 2026-12-28T14:23–14:28+05:30 — Phase 3: Zero-Slop Scientific Workbench, Multimodal Adapters & I/O Redaction
+- **Status:** `DONE` (committed at `f02001c33933787f4d70e3352b8354d28fec9b75`)
+- Authored declarative `config/design_tokens.schema.json`, `config/design_tokens.json`, `config/multimodal.schema.json`, `config/multimodal.json`, and `docs/UI_AND_MULTIMODAL_REVIEW.md` + `ADR-009`..`ADR-013` in `docs/adrs/adrs.json` (`13` total ADRs).
+- Implemented `src/refold_grid/redaction.py` (`BoundaryRedactor`), `src/refold_grid/multimodal.py` (`BidiLiveSessionAdapter`, `SpeechTranslationAdapter`, `AsyncSpeechSynthesisAdapter`, `FixtureReplayStreamTransport`), `src/refold_grid/workbench.py` + `src/refold_grid/ui/{index.html,workbench.css,workbench.js}`, and `scripts/lint_and_typecheck.py`.
+- Probed external lint/typecheck CLIs (`ruff`, `flake8`, `mypy`, `pyright`, `tsc`, `eslint` -> `exit_code=127`, recorded `UNVERIFIED`; `node v24.15.0` -> `exit_code=0`).
+- **Phase 3 Gate Results:**
+  - `python3 scripts/verify_init.py` → `exit_code=0` (`20 pass, 0 fail, 5 unverified/blocked`)
+  - `python3 scripts/lint_and_typecheck.py` → `exit_code=0` (`PASS: 0 errors`, `node --check workbench.js` `exit_code=0`)
+  - `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v` → `exit_code=0` (`29/29 OK` in `2.288s`)
+  - `python3 scripts/run_offline_evals.py` → `exit_code=0` (`4/4 PASS`, `cost_usd=0.0000`)
